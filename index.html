@@ -378,6 +378,48 @@
             to { transform: rotate(360deg); }
         }
 
+        /* XP Bar */
+        .xp-bar-bg { background: #0a0418; border: 1px solid #38bdf8; border-radius: 3px; padding: 1px; }
+        .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #00f0ff); box-shadow: 0 0 6px rgba(0, 240, 255, 0.7); transition: width 0.5s ease-out; border-radius: 1px; }
+
+        /* Player Evolution / Rank Auras */
+        .rank-aura-1 { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)) drop-shadow(0 0 6px rgba(56,189,248,0.45)); }
+        .rank-aura-2 { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)) drop-shadow(0 0 11px rgba(6,182,212,0.75)); }
+        .rank-aura-3 { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)) drop-shadow(0 0 14px rgba(0,240,255,0.9)); animation: breathe-subtle 2.5s ease-in-out infinite, aura-pulse 2.2s ease-in-out infinite alternate; }
+        .rank-aura-4 { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)) drop-shadow(0 0 18px rgba(0,240,255,1)) drop-shadow(0 0 28px rgba(139,92,246,0.9)); animation: breathe-subtle 2.2s ease-in-out infinite, aura-pulse 1.6s ease-in-out infinite alternate; }
+        .rank-aura-5 { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)) drop-shadow(0 0 18px rgba(250,204,21,0.95)) drop-shadow(0 0 28px rgba(0,240,255,0.95)); animation: breathe-subtle 2s ease-in-out infinite, aura-pulse 1.4s ease-in-out infinite alternate; }
+        @keyframes aura-pulse {
+            0% { transform: scaleY(1) translateY(0); }
+            100% { transform: scaleY(0.97) translateY(1px); }
+        }
+
+        /* Boss KO & Spawn */
+        @keyframes boss-ko {
+            0% { transform: scale(1) rotate(0deg); filter: brightness(1); opacity: 1; }
+            25% { transform: scale(1.2) rotate(-12deg); filter: brightness(3) saturate(0); opacity: 1; }
+            60% { transform: scale(0.6) rotate(18deg); filter: brightness(4); opacity: 0.7; }
+            100% { transform: scale(0) rotate(45deg); filter: brightness(5); opacity: 0; }
+        }
+        .anim-boss-ko { animation: boss-ko 0.75s ease-in forwards !important; }
+        @keyframes boss-spawn {
+            0% { transform: scale(0.2) translateY(-20px); opacity: 0; filter: brightness(2.5); }
+            70% { transform: scale(1.12) translateY(0); opacity: 1; filter: brightness(1.2); }
+            100% { transform: scale(1) translateY(0); opacity: 1; filter: brightness(1); }
+        }
+        .anim-boss-spawn { animation: boss-spawn 0.55s ease-out !important; }
+
+        /* Early 24h Milestone Chips */
+        .early-chip { background: #0f0520; border: 1.5px solid #4c1d95; transition: all 0.3s ease; }
+        .early-chip.unlocked { background: linear-gradient(135deg, rgba(6,78,59,0.7), rgba(15,23,42,0.9)); border-color: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.3); }
+
+        /* Daily Quest Cards */
+        .quest-card { background: #130628; border: 2px solid #4c1d95; transition: all 0.25s ease; }
+        .quest-card.ready { border-color: #00f0ff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.35); background: #16103a; }
+        .quest-card.claimed { border-color: #065f46; background: rgba(6, 78, 59, 0.22); opacity: 0.85; }
+
+        /* Minigame Canvas */
+        #mg-canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
+
         ::-webkit-scrollbar { display: none; }
         .hidden-app { display: none !important; }
     </style>
@@ -386,18 +428,24 @@
 
     <div id="view-dashboard" class="flex-1 flex flex-col p-3 space-y-4 overflow-y-auto pb-8 z-10 w-full max-w-[600px] mx-auto">
         
-        <header class="flex justify-between items-center px-1">
-            <div class="flex flex-col">
+        <header class="flex justify-between items-center px-1 gap-2">
+            <div class="flex flex-col min-w-0">
                 <span class="font-pixel text-[6px] text-cyan-400 mb-0.5">RAUCHFREI SEIT:</span>
                 <span id="live-timer" class="font-pixel text-[10px] text-cyan-200 tracking-wider">0T 00H 00M 00S</span>
             </div>
-            <button onclick="toggleSettings(); playSound('click');" class="gba-dialog !border-2 p-2 !bg-[#1f0b3d] hover:!bg-[#3b1270] shadow-none cursor-pointer">
-                <span class="font-pixel text-[8px] text-cyan-300">OPT</span>
-            </button>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <div id="header-streak-pill" class="bg-[#1f0b3d] border-2 border-amber-400/70 px-2 py-1.5 rounded flex items-center gap-1" title="Tägliche Check-in Serie">
+                    <span class="text-[10px] leading-none">🔥</span>
+                    <span id="header-streak-val" class="font-pixel text-[7px] text-amber-300">0T</span>
+                </div>
+                <button onclick="toggleSettings(); playSound('click');" class="gba-dialog !border-2 p-2 !bg-[#1f0b3d] hover:!bg-[#3b1270] shadow-none cursor-pointer">
+                    <span class="font-pixel text-[8px] text-cyan-300">OPT</span>
+                </button>
+            </div>
         </header>
 
         <!-- BATTLE SCREEN (4-LAYER PERSPECTIVE) -->
-        <div class="gba-dialog relative w-full h-[280px] max-w-[600px] mx-auto overflow-hidden mb-2" id="battle-screen">
+        <div class="gba-dialog relative w-full h-[288px] max-w-[600px] mx-auto overflow-hidden mb-1" id="battle-screen">
             
             <!-- SCENE LAYERS -->
             <div class="absolute inset-0 z-0 pointer-events-none">
@@ -409,14 +457,14 @@
                 <div id="battle-particles" class="absolute inset-0" data-arena="-1"></div>
             </div>
 
-            <!-- UI: Enemy HP (Top Left - opponent of enemy sprite on top right) -->
-            <div class="absolute top-3 left-3 w-[150px] gba-dialog poke-box-enemy p-2 !border-2 shadow-md !bg-[#130628] z-20">
-                <div class="flex justify-between items-end mb-1 border-b border-[#4c1d95] pb-1">
-                    <span class="font-pixel text-[8px] uppercase font-bold text-white">Smog-Mon</span>
-                    <span class="font-pixel text-[6px] text-white">Lv 99</span>
+            <!-- UI: Enemy HP (Top Left - Staged Boss) -->
+            <div class="absolute top-3 left-3 w-[166px] gba-dialog poke-box-enemy p-2 !border-2 shadow-md !bg-[#130628] z-20">
+                <div class="flex justify-between items-end mb-0.5 border-b border-[#4c1d95] pb-1 gap-1">
+                    <span id="boss-name" class="font-pixel text-[7px] uppercase font-bold text-white truncate">Smog-Spore</span>
+                    <span id="boss-lvl" class="font-pixel text-[6px] text-purple-300 flex-shrink-0">Lv 3</span>
                 </div>
                 <div class="flex items-center justify-between gap-1 mb-1">
-                    <span class="font-pixel text-[6px] text-white font-bold">KP</span>
+                    <span id="boss-stage-tag" class="font-pixel text-[5px] text-cyan-300">ETAPPE 1/10</span>
                     <span id="smogmon-hp-val" class="font-pixel text-[6px] text-white ml-auto">100.0%</span>
                 </div>
                 <div class="flex-1 hp-bar-bg h-2">
@@ -430,16 +478,25 @@
                 <div class="absolute bottom-1 w-[50px] h-[10px] bg-black/60 rounded-[100%] blur-[2px] z-10"></div>
                 <div id="smogmon-container" class="relative z-20 w-16 h-16 mb-2 flex items-center justify-center">
                      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_10px_rgba(0,0,0,1)]" id="smogmon-svg">
-                        <!-- Main Smogmog Body & Poison Orbs -->
-                        <circle cx="50" cy="50" r="30" fill="#6b21a8" />
-                        <circle cx="50" cy="50" r="26" fill="#9333ea" />
-                        <circle cx="30" cy="35" r="8" fill="#7e22ce" />
-                        <circle cx="75" cy="45" r="10" fill="#7e22ce" />
-                        <circle cx="40" cy="75" r="9" fill="#7e22ce" />
+                        <!-- Optional Boss Crown (Stage 9-10) -->
+                        <g id="boss-crown" style="display:none;">
+                            <polygon points="32,24 38,8 50,18 62,8 68,24" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+                        </g>
+                        <!-- Optional Boss Horns (Stage 4+) -->
+                        <g id="boss-horns" style="display:none;">
+                            <polygon points="24,34 10,14 34,24" fill="#e2e8f0" />
+                            <polygon points="76,34 90,14 66,24" fill="#e2e8f0" />
+                        </g>
+                        <!-- Main Body & Poison Orbs -->
+                        <circle id="boss-body-outer" cx="50" cy="50" r="30" fill="#6b21a8" />
+                        <circle id="boss-body-inner" cx="50" cy="50" r="26" fill="#9333ea" />
+                        <circle id="boss-orb-1" cx="30" cy="35" r="8" fill="#7e22ce" />
+                        <circle id="boss-orb-2" cx="75" cy="45" r="10" fill="#7e22ce" />
+                        <circle id="boss-orb-3" cx="40" cy="75" r="9" fill="#7e22ce" />
                         
                         <!-- Eyes & Sharp Glare -->
-                        <path d="M35 45 L45 42 L45 48 Z" fill="#38bdf8" />
-                        <path d="M65 45 L55 42 L55 48 Z" fill="#38bdf8" />
+                        <path id="boss-eye-l" d="M35 45 L45 42 L45 48 Z" fill="#38bdf8" />
+                        <path id="boss-eye-r" d="M65 45 L55 42 L55 48 Z" fill="#38bdf8" />
                         <circle cx="42" cy="45" r="2" fill="#000" />
                         <circle cx="58" cy="45" r="2" fill="#000" />
                         <path d="M40 60 Q50 55 60 60" stroke="#a78bfa" stroke-width="3" fill="none" />
@@ -468,18 +525,26 @@
                 <img src="gekkouga.png" alt="Ash-Quajutsu" class="relative z-20 w-24 h-24 mb-1 object-contain idle-breathe transition-transform drop-shadow-[0_4px_8px_rgba(0,0,0,0.7)]" id="player-sprite">
             </div>
 
-            <!-- UI: Player HP (Bottom Right - opposite Ash-Quajutsu sprite on bottom left) -->
-            <div class="absolute bottom-3 right-3 w-[160px] gba-dialog poke-box-player p-2 !border-2 shadow-md !bg-[#130628] z-20" id="player-stats-box">
-                <div class="flex justify-between items-end mb-1 border-b border-[#4c1d95] pb-1">
-                    <span class="font-pixel text-[8px] uppercase font-bold text-white">Ash-Quajutsu</span>
-                    <span id="player-lvl" class="font-pixel text-[6px] text-white">Lv 1</span>
+            <!-- UI: Player HP + XP + Rank (Bottom Right) -->
+            <div class="absolute bottom-3 right-3 w-[172px] gba-dialog poke-box-player p-2 !border-2 shadow-md !bg-[#130628] z-20" id="player-stats-box">
+                <div class="flex justify-between items-end border-b border-[#4c1d95] pb-0.5">
+                    <span class="font-pixel text-[7px] uppercase font-bold text-white">Ash-Quajutsu</span>
+                    <span id="player-lvl" class="font-pixel text-[6px] text-cyan-300">Lv 1</span>
                 </div>
-                <div class="flex items-center justify-between mb-1">
-                    <span class="font-pixel text-[6px] text-white font-bold">KP</span>
-                    <span id="player-hp-val" class="font-pixel text-[6px] text-white">100/100</span>
+                <div id="player-rank-sub" class="font-pixel text-[5px] text-purple-300 mt-0.5 mb-1 truncate">Froxy-Schüler</div>
+                <div class="flex items-center justify-between mb-0.5">
+                    <span class="font-pixel text-[5px] text-white font-bold">KP</span>
+                    <span id="player-hp-val" class="font-pixel text-[5px] text-white">100/100</span>
                 </div>
-                <div class="flex-1 hp-bar-bg h-2">
+                <div class="flex-1 hp-bar-bg h-2 mb-1.5">
                     <div id="player-hp-bar" class="hp-bar-fill hp-high" style="width:100%"></div>
+                </div>
+                <div class="flex items-center justify-between mb-0.5">
+                    <span class="font-pixel text-[5px] text-cyan-300 font-bold">EP</span>
+                    <span id="player-xp-val" class="font-pixel text-[5px] text-cyan-200">0%</span>
+                </div>
+                <div class="flex-1 xp-bar-bg h-1.5">
+                    <div id="player-xp-bar" class="xp-bar-fill" style="width:0%"></div>
                 </div>
             </div>
 
@@ -487,74 +552,116 @@
             <div id="battle-fx-layer" class="absolute inset-0 z-50 pointer-events-none"></div>
         </div>
 
-        <!-- ACTION MENU & FINANCES -->
-        <div class="grid grid-cols-2 gap-3">
-            <button onclick="logSmoke()" class="gba-dialog !border-4 !border-red-600/80 p-2.5 !bg-[#2a0815] hover:!bg-[#3d0d20] active:scale-95 transition-all flex flex-col items-center justify-center shadow-[0_4px_15px_rgba(239,68,68,0.35)] cursor-pointer group">
-                <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">🚬</span>
-                <span class="font-pixel text-[6px] text-red-300 leading-[1.8] text-center font-bold">
-                    EINE GERAUCHT<br>
-                    <span class="text-red-400 font-normal">(-20 KP)</span>
+        <!-- PRIMARY COMBAT ACTIONS (POSITIVE-FIRST!) -->
+        <div class="grid grid-cols-5 gap-2.5">
+            <button id="btn-resist" onclick="resistCraving()" class="col-span-3 gba-dialog !border-4 !border-cyan-400 p-2.5 !bg-gradient-to-br !from-[#083344] !to-[#130628] hover:!brightness-110 active:scale-95 transition-all flex flex-col items-center justify-center shadow-[0_4px_20px_rgba(6,182,212,0.45)] cursor-pointer group">
+                <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">⚔️</span>
+                <span id="btn-resist-title" class="font-pixel text-[7px] text-cyan-200 leading-[1.6] text-center font-bold">
+                    SCHMACHT BESIEGT!
+                </span>
+                <span id="btn-resist-sub" class="font-pixel text-[5px] text-emerald-300 mt-0.5">ANGRIFF • +15 XP • +10 KP</span>
+            </button>
+            <button onclick="logSmoke()" class="col-span-2 gba-dialog !border-4 !border-red-600/80 p-2 !bg-[#2a0815] hover:!bg-[#3d0d20] active:scale-95 transition-all flex flex-col items-center justify-center shadow-[0_4px_12px_rgba(239,68,68,0.28)] cursor-pointer group">
+                <span class="text-xl mb-1 group-hover:scale-110 transition-transform">🚬</span>
+                <span class="font-pixel text-[6px] text-red-300 leading-[1.6] text-center font-bold">
+                    GERAUCHT<br>
+                    <span class="text-red-400 font-normal text-[5px]">(-20 KP)</span>
                 </span>
             </button>
-            <div class="gba-dialog !border-4 !border-purple-600 p-2 !bg-[#130628] flex flex-col justify-center items-center">
-                <span class="font-pixel text-[6px] text-purple-300 mb-1 tracking-wider">KOSTEN (GELOGGT)</span>
-                <span id="total-cost" class="font-pixel text-[11px] text-red-400 tracking-wider mb-2">€ 0,00</span>
-                
-                <span class="font-pixel text-[6px] text-purple-300 mb-1 tracking-wider border-t border-[#4c1d95] pt-1 w-full text-center">GESPART (RAUCHFREI)</span>
-                <span id="total-saved" class="font-pixel text-[11px] text-emerald-400 tracking-wider">€ 0,00</span>
+        </div>
+
+        <!-- COMPACT FINANCES & COMBAT RECORD -->
+        <div class="grid grid-cols-3 gap-2">
+            <div class="gba-dialog !border-2 !border-purple-600 p-2 !bg-[#130628] flex flex-col justify-center items-center text-center">
+                <span class="font-pixel text-[5px] text-purple-300 mb-1">GESPART</span>
+                <span id="total-saved" class="font-pixel text-[9px] text-emerald-400 tracking-wider">€ 0,00</span>
+            </div>
+            <div class="gba-dialog !border-2 !border-cyan-600/80 p-2 !bg-[#130628] flex flex-col justify-center items-center text-center">
+                <span class="font-pixel text-[5px] text-cyan-300 mb-1">BESIEGT</span>
+                <span id="total-resisted" class="font-pixel text-[9px] text-cyan-300 tracking-wider">0×</span>
+                <span id="total-bosses-ko" class="font-pixel text-[4px] text-purple-300 mt-0.5">0 K.O. SIEGE</span>
+            </div>
+            <div class="gba-dialog !border-2 !border-red-800/70 p-2 !bg-[#130628] flex flex-col justify-center items-center text-center">
+                <span class="font-pixel text-[5px] text-purple-300 mb-1">KOSTEN</span>
+                <span id="total-cost" class="font-pixel text-[9px] text-red-400 tracking-wider">€ 0,00</span>
             </div>
         </div>
 
-        <!-- 4-7-8 ATEMÜBUNG (CRAVING) -->
+        <!-- SAVINGS GOAL TRACKER (BELOHNUNGS-ZIEL) -->
+        <div class="gba-dialog !border-4 !border-emerald-500/70 p-3 !bg-[#130628]">
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm">🎁</span>
+                    <span class="font-pixel text-[7px] text-emerald-300 truncate">SPARZIEL: <span id="goal-title" class="text-white">NEUE SNEAKER</span></span>
+                </div>
+                <button onclick="openGoalModal()" class="bg-[#1f0b3d] hover:bg-emerald-950 border border-emerald-400/70 text-emerald-300 font-pixel text-[5px] px-2 py-1 rounded active:scale-95 transition-all cursor-pointer flex-shrink-0">
+                    ✏️ ÄNDERN
+                </button>
+            </div>
+            <div class="w-full bg-[#0b0318] border border-emerald-700/70 h-3 rounded overflow-hidden mb-1.5 relative">
+                <div id="goal-prog-bar" class="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-cyan-300 transition-all duration-500" style="width:0%"></div>
+                <span id="goal-pct" class="absolute inset-0 flex items-center justify-center font-pixel text-[6px] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">0.0%</span>
+            </div>
+            <div class="flex justify-between items-center font-pixel text-[5px]">
+                <span id="goal-money-text" class="text-emerald-300">€ 0,00 / € 120,00</span>
+                <span id="goal-eta" class="text-purple-300">Noch ca. 12 Tage</span>
+            </div>
+        </div>
+
+        <!-- DAILY QUESTS (TAGES-MISSIONEN) -->
+        <div class="gba-dialog !border-4 p-3 !bg-[#130628]">
+            <div class="flex justify-between items-center mb-2.5 border-b-2 border-[#4c1d95] pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs">🎯</span>
+                    <h2 class="font-pixel text-[8px] text-cyan-300">TAGES-MISSIONEN</h2>
+                </div>
+                <span id="quest-summary-pill" class="font-pixel text-[6px] text-amber-300 bg-amber-950/60 border border-amber-500/60 px-2 py-0.5 rounded">0/4 FERTIG</span>
+            </div>
+            <div id="quests-container" class="space-y-2">
+                <!-- Quests JS Injected -->
+            </div>
+            <div id="quest-bonus-box" class="hidden-app mt-2.5 pt-2 border-t border-[#4c1d95]">
+                <button id="btn-claim-daily-bonus" onclick="claimDailyBonus()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-purple-950 font-pixel text-[7px] font-bold py-2.5 rounded border-b-4 border-amber-700 active:translate-y-0.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(250,204,21,0.45)]">
+                    🏆 ALLE GESCHAFFT! +75 XP BONUS ABHOLEN
+                </button>
+            </div>
+        </div>
+
+        <!-- 4-7-8 ATEMÜBUNG + SHURIKEN-ABWEHR MINISPIEL (AKUT-HILFE ÜBER TRAINER-PASS) -->
         <div class="gba-dark-box p-4 flex flex-col items-center relative overflow-hidden min-h-[250px] hydro-zen-bg border-2 border-cyan-400/60 shadow-[0_0_30px_rgba(6,182,212,0.35)]">
              <!-- Background Ninja Whirlpool & Distributed Dynamic FX -->
              <div class="absolute inset-0 pointer-events-none overflow-hidden">
-                 <!-- Rotating Conic Hydro Whirlpool -->
                  <div class="hydro-whirlpool"></div>
-
-                 <!-- Distributed Random Water Ripple Waves -->
                  <div class="random-ripple w-16 h-16 top-6 left-8" style="animation-delay: 0s; animation-duration: 4.5s;"></div>
                  <div class="random-ripple w-20 h-20 bottom-10 right-10" style="animation-delay: 1.5s; animation-duration: 5.2s;"></div>
                  <div class="random-ripple w-14 h-14 top-12 right-12" style="animation-delay: 2.8s; animation-duration: 4.0s;"></div>
                  <div class="random-ripple w-16 h-16 bottom-6 left-12" style="animation-delay: 3.5s; animation-duration: 4.8s;"></div>
-
-                 <!-- Atmospheric radial glow lines -->
                  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-500/15 via-blue-950/40 to-transparent"></div>
-                 <!-- Ninja Shuriken Star-Grid Matrix -->
                  <div class="absolute inset-0 bg-[radial-gradient(#00f0ff_1.5px,transparent_1.5px)] [background-size:20px_20px] opacity-25"></div>
-
-                 <!-- Floating Water Bubbles / Chakra Orbs -->
                  <div class="hydro-bubble w-3 h-3 left-6 bottom-6" style="animation-delay: 0s; animation-duration: 3.5s;"></div>
                  <div class="hydro-bubble w-2 h-2 right-8 bottom-10" style="animation-delay: 1.2s; animation-duration: 4.2s;"></div>
                  <div class="hydro-bubble w-4 h-4 left-14 bottom-16" style="animation-delay: 2.1s; animation-duration: 5.0s;"></div>
                  <div class="hydro-bubble w-2.5 h-2.5 right-16 bottom-4" style="animation-delay: 0.7s; animation-duration: 3.8s;"></div>
-
-                 <!-- Twinkling Ninja Sparkles -->
                  <div class="ninja-sparkle top-8 left-16" style="animation-delay: 0.5s;">✦</div>
                  <div class="ninja-sparkle top-14 right-8" style="animation-delay: 1.8s;">✧</div>
                  <div class="ninja-sparkle bottom-14 left-8" style="animation-delay: 2.4s;">✦</div>
                  <div class="ninja-sparkle bottom-8 right-20" style="animation-delay: 1.1s;">✧</div>
              </div>
 
-             <div class="flex justify-between items-center w-full border-b border-cyan-500/40 pb-2 mb-2 relative z-10">
+             <div class="flex justify-between items-center w-full border-b border-cyan-500/40 pb-2 mb-2 relative z-10 gap-2">
                  <div class="flex items-center gap-2">
                      <span class="text-cyan-300 text-xs">💧</span>
                      <h2 class="font-pixel text-[8px] text-cyan-300 tracking-wider">WASSER-SHURIKEN ATEMÜBUNG</h2>
                  </div>
-                 <span class="font-pixel text-[6px] text-cyan-300 bg-cyan-950/90 px-2.5 py-1 rounded border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.5)]">4-7-8 FOKUS</span>
+                 <span id="breathe-combo-pill" class="font-pixel text-[5px] text-cyan-200 bg-cyan-950/90 px-2 py-1 rounded border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] flex-shrink-0">1 ZYKLUS = +30 XP</span>
              </div>
              
              <!-- 4-7-8 Exercise: Circle in Background + Shuriken in Foreground -->
              <div class="relative w-44 h-44 flex items-center justify-center cursor-pointer select-none my-1" onclick="toggleBreathe()">
-                 <!-- Background Animated Scaling Circle -->
                  <div id="breathe-circle" class="absolute w-36 h-36 breathe-circle-base bg-cyan-500/20 border-2 border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.5)] z-0"></div>
-                 
-                 <!-- Outer Shuriken Blade Layer -->
                  <div id="shuriken-layer-outer" class="absolute w-36 h-36 shuriken-base flex items-center justify-center text-cyan-400 z-10">
                      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_12px_rgba(6,182,212,0.8)]">
-                         <!-- 4 Giant Curved Hydro Water Blades -->
                          <path d="M50,4 C54,26 74,46 96,50 C74,54 54,74 50,96 C46,74 26,54 4,50 C26,46 46,26 50,4 Z" fill="url(#shuriken-outer-grad)"/>
-                         <!-- Secondary sharp fins -->
                          <path d="M50,18 C52,36 64,48 82,50 C64,52 52,64 50,82 C48,64 36,52 18,50 C36,48 48,36 50,18 Z" fill="#38bdf8" opacity="0.8"/>
                          <defs>
                              <linearGradient id="shuriken-outer-grad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -565,8 +672,6 @@
                          </defs>
                      </svg>
                  </div>
-
-                 <!-- Inner Swirling Water Vortex Blade -->
                  <div id="shuriken-layer-inner" class="absolute w-24 h-24 shuriken-base flex items-center justify-center text-white z-10" style="transform: rotate(45deg);">
                      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]">
                          <polygon points="50,6 62,38 94,50 62,62 50,94 38,62 6,50 38,38" fill="#e0f2fe" opacity="0.9"/>
@@ -574,23 +679,38 @@
                          <circle cx="50" cy="50" r="6" fill="#ffffff"/>
                      </svg>
                  </div>
-                 
-                 <!-- Center Text Information -->
                  <div class="relative z-20 text-center pointer-events-none">
                      <span id="breathe-sec" class="font-pixel text-xl text-white block drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">START</span>
                      <span id="breathe-text" class="font-pixel text-[6px] text-cyan-200 mt-1 block tracking-widest bg-black/75 px-2 py-0.5 rounded border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.4)]">TIPPEN</span>
                  </div>
              </div>
 
-             <!-- Breathing guidance subtext -->
              <p id="breathe-desc" class="font-pixel text-[6px] text-cyan-200 mt-2 text-center relative z-10 bg-purple-950/60 px-3 py-1 rounded border border-purple-800/40">
-                 Tippe auf das Shuriken, wenn dich Rauch-Craving überkommt.
+                 1 kompletter 4-7-8 Zyklus feuert eine Hydro-Pumpe (+30 XP)!
              </p>
+
+             <!-- SHURIKEN-ABWEHR CRAVING MINIGAME LAUNCHER -->
+             <div class="w-full mt-3 pt-3 border-t border-cyan-500/35 relative z-10">
+                 <div class="flex justify-between items-center mb-2">
+                     <span class="font-pixel text-[6px] text-cyan-300">🎮 NOTFALL-SPIEL: SHURIKEN-ABWEHR</span>
+                     <span class="font-pixel text-[5px] text-amber-300">BEST: <span id="mg-highscore-label">0</span></span>
+                 </div>
+                 <div class="grid grid-cols-2 gap-2">
+                     <button onclick="openMinigame(60)" class="bg-[#130628]/90 hover:bg-cyan-950 border-2 border-cyan-400 text-cyan-200 font-pixel text-[6px] py-2 px-2 rounded active:scale-95 transition-all cursor-pointer flex flex-col items-center gap-0.5 shadow-[0_0_12px_rgba(6,182,212,0.25)]">
+                         <span>⚡ 60 SEK BLITZ</span>
+                         <span class="text-[5px] text-emerald-300">-25% BOSS • +45 XP</span>
+                     </button>
+                     <button onclick="openMinigame(180)" class="bg-gradient-to-r from-purple-900/90 to-cyan-900/90 hover:brightness-110 border-2 border-purple-400 text-white font-pixel text-[6px] py-2 px-2 rounded active:scale-95 transition-all cursor-pointer flex flex-col items-center gap-0.5 shadow-[0_0_12px_rgba(139,92,246,0.35)]">
+                         <span>🔥 3 MIN CRAVING-KILL</span>
+                         <span class="text-[5px] text-amber-300">-40% BOSS • +90 XP</span>
+                     </button>
+                 </div>
+             </div>
         </div>
 
-        <!-- TRAINER CARD (BADGES) -->
+        <!-- TRAINER CARD (EARLY 24H MILESTONES + BADGES) -->
         <div class="gba-dialog !border-4 p-3 !bg-[#130628]">
-            <h2 class="font-pixel text-[8px] text-cyan-300 mb-3 border-b-2 border-[#4c1d95] pb-2 flex justify-between items-center">
+            <h2 class="font-pixel text-[8px] text-cyan-300 mb-2.5 border-b-2 border-[#4c1d95] pb-2 flex justify-between items-center">
                 <div class="flex items-center gap-2">
                     <span class="text-xs">🪪</span>
                     <span>TRAINER-PASS</span>
@@ -600,6 +720,18 @@
                     <span class="text-purple-300">ORDEN</span>
                 </div>
             </h2>
+
+            <!-- EARLY 24H BODY RECOVERY MILESTONES -->
+            <div class="mb-3">
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="font-pixel text-[5px] text-emerald-300">⚡ ERSTE 24H KÖRPER-ERHOLUNG</span>
+                    <span class="font-pixel text-[4px] text-purple-300">ANTIPPEN FÜR INFOS</span>
+                </div>
+                <div id="early-milestones-container" class="grid grid-cols-4 gap-1.5">
+                    <!-- Early Milestones JS Injected -->
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="badges-container">
                 <!-- Badges JS Injected -->
             </div>
@@ -608,7 +740,7 @@
             <div class="mt-3 pt-2.5 border-t border-[#4c1d95] flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="app-version-tag" class="font-pixel text-[6px] text-purple-300">v3.1 (AKTUELL)</span>
+                    <span id="app-version-tag" class="font-pixel text-[6px] text-purple-300">v4.0 (AKTUELL)</span>
                 </div>
                 <button id="btn-check-update" onclick="checkForAppUpdates()" class="bg-[#1f0b3d] hover:bg-cyan-950 border border-cyan-400/80 text-cyan-300 active:scale-95 font-pixel text-[6px] px-2.5 py-1.5 rounded transition-all flex items-center gap-1 cursor-pointer shadow-[0_0_10px_rgba(6,182,212,0.2)]">
                     <span>🔄</span>
@@ -617,7 +749,7 @@
             </div>
         </div>
 
-        <!-- ANALYTICS CHART & POKÉDEX STATS -->
+        <!-- ANALYTICS CHART & POKÉDEX STATS + TRIGGER ANALYSIS -->
         <div class="gba-dialog !border-4 p-3 !bg-[#130628] shadow-[0_0_20px_rgba(124,58,237,0.25)]">
             <div class="flex justify-between items-center mb-3 border-b-2 border-[#4c1d95] pb-2">
                 <div class="flex items-center gap-2">
@@ -631,16 +763,21 @@
                 </div>
             </div>
 
-            <!-- 2 Informative Quick Stats Badges -->
-            <div class="grid grid-cols-2 gap-2 mb-3">
+            <!-- 3 Informative Quick Stats Badges -->
+            <div class="grid grid-cols-3 gap-2 mb-3">
                 <div class="pokedex-stat-pill p-2 rounded flex flex-col items-center text-center">
                     <span class="font-pixel text-[5px] text-purple-300 mb-1">HEUTE</span>
-                    <span id="stat-count-today" class="font-pixel text-[10px] text-cyan-300">0</span>
-                    <span class="font-pixel text-[4px] text-purple-400 mt-0.5">ZIGARETTEN</span>
+                    <span id="stat-count-today" class="font-pixel text-[9px] text-red-300">0</span>
+                    <span class="font-pixel text-[4px] text-purple-400 mt-0.5">GERAUCHT</span>
+                </div>
+                <div class="pokedex-stat-pill p-2 rounded flex flex-col items-center text-center">
+                    <span class="font-pixel text-[5px] text-cyan-300 mb-1">ABGEWEHRT</span>
+                    <span id="stat-resisted-total" class="font-pixel text-[9px] text-cyan-300">0</span>
+                    <span class="font-pixel text-[4px] text-purple-400 mt-0.5">SCHMACHT</span>
                 </div>
                 <div class="pokedex-stat-pill p-2 rounded flex flex-col items-center text-center">
                     <span class="font-pixel text-[5px] text-purple-300 mb-1">GESPART</span>
-                    <span id="stat-money-saved" class="font-pixel text-[10px] text-emerald-400">0,00€</span>
+                    <span id="stat-money-saved" class="font-pixel text-[9px] text-emerald-400">0,00€</span>
                     <span class="font-pixel text-[4px] text-purple-400 mt-0.5">ERSPARNIS</span>
                 </div>
             </div>
@@ -648,6 +785,21 @@
             <!-- Canvas Chart with Styled Container -->
             <div class="w-full h-44 relative bg-[#0b0318] p-2 rounded border border-purple-900/60 shadow-inner">
                 <canvas id="smokeChart"></canvas>
+            </div>
+
+            <!-- TRIGGER ANALYSIS (OFFLINE PATTERN DETECTION) -->
+            <div class="mt-3 pt-3 border-t border-[#4c1d95]">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-pixel text-[6px] text-cyan-300">🔍 DEINE TRIGGER-ANALYSE</span>
+                    <span id="trigger-total-label" class="font-pixel text-[5px] text-purple-300">0 TAGS</span>
+                </div>
+                <div id="trigger-bars-container" class="space-y-1.5">
+                    <!-- JS Injected -->
+                </div>
+                <div id="trigger-tip-box" class="hidden-app mt-2.5 bg-[#0b0318] border border-cyan-500/60 p-2.5 rounded">
+                    <span class="font-pixel text-[5px] text-cyan-400 block mb-1">💡 KONTER-STRATEGIE:</span>
+                    <p id="trigger-tip-text" class="font-pixel text-[6px] text-purple-100 leading-[1.8]"></p>
+                </div>
             </div>
         </div>
     </div>
@@ -658,10 +810,109 @@
         <button onclick="window.location.reload()" class="bg-cyan-600 border-2 border-cyan-400 text-white font-pixel text-[6px] px-2 py-2 active:scale-95 shadow-md">NEU LADEN</button>
     </div>
 
-    <!-- UNDO TOAST -->
-    <div id="undo-toast" class="fixed top-safe left-4 right-4 z-[50] gba-dark-box !border-4 !border-red-500 p-3 transform -translate-y-40 opacity-0 pointer-events-none transition-all duration-300 flex justify-between items-center shadow-[0_0_20px_rgba(239,68,68,0.5)]">
-        <span class="font-pixel text-[7px] text-white leading-[1.5]">TREFFER KASSIERT!<br><span class="text-red-400">Zigarette geloggt.</span></span>
-        <button onclick="undoSmoke()" class="bg-red-600 border-2 border-red-900 text-white font-pixel text-[6px] px-2 py-2 active:scale-95 shadow-md">RÜCKGÄNGIG</button>
+    <!-- UNDO & 1-TAP TRIGGER TOAST -->
+    <div id="undo-toast" class="fixed top-safe left-3 right-3 max-w-[576px] mx-auto z-[55] gba-dark-box !border-4 !border-red-500 p-3 transform -translate-y-[140%] opacity-0 pointer-events-none transition-all duration-300 shadow-[0_0_25px_rgba(239,68,68,0.55)]">
+        <div class="flex justify-between items-center gap-2 mb-2">
+            <span class="font-pixel text-[6px] text-white leading-[1.6]">TREFFER KASSIERT! <span class="text-red-400">Kein Problem – weiter geht's.</span></span>
+            <button onclick="undoSmoke()" class="bg-red-600 hover:bg-red-500 border-2 border-red-900 text-white font-pixel text-[6px] px-2 py-1.5 rounded active:scale-95 shadow-md flex-shrink-0 cursor-pointer">RÜCKGÄNGIG</button>
+        </div>
+        <div class="border-t border-red-900/60 pt-2">
+            <span id="trigger-toast-label" class="font-pixel text-[5px] text-purple-300 block mb-1.5">WAS WAR DER AUSLÖSER? (1-TAP OPTIONAL)</span>
+            <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="tagLastSmoke('stress')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">⚡ Stress</button>
+                <button onclick="tagLastSmoke('kaffee')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">☕ Kaffee</button>
+                <button onclick="tagLastSmoke('langeweile')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">😐 Langeweile</button>
+                <button onclick="tagLastSmoke('alkohol')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">🍺 Alkohol</button>
+                <button onclick="tagLastSmoke('routine')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">🔄 Routine</button>
+                <button onclick="tagLastSmoke('sozial')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">👥 Leute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVINGS GOAL MODAL -->
+    <div id="goal-modal" onclick="if(event.target === this) closeGoalModal()" class="hidden-app fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4">
+        <div class="gba-dialog !border-4 !border-emerald-400 w-full max-w-sm p-5 relative shadow-2xl">
+            <button onclick="closeGoalModal()" class="absolute top-2.5 right-3 font-pixel text-red-400 text-sm hover:scale-110 cursor-pointer">X</button>
+            <h2 class="font-pixel text-[10px] text-emerald-300 mb-3 border-b-2 border-[#4c1d95] pb-2">🎁 DEIN SPARZIEL</h2>
+            <p class="font-pixel text-[5px] text-purple-200 mb-3 leading-[1.8]">Wofür gönnst du dir das gesparte Rauch-Geld?</p>
+            <div class="grid grid-cols-2 gap-1.5 mb-3">
+                <button type="button" onclick="applyGoalPreset('Neues Game', 70)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">🎮 Game (70€)</button>
+                <button type="button" onclick="applyGoalPreset('Neue Sneaker', 120)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">👟 Sneaker (120€)</button>
+                <button type="button" onclick="applyGoalPreset('Kopfhörer', 200)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">🎧 Audio (200€)</button>
+                <button type="button" onclick="applyGoalPreset('Kurztrip', 400)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">✈️ Urlaub (400€)</button>
+            </div>
+            <div class="space-y-2.5 font-pixel text-[6px]">
+                <div>
+                    <label class="text-purple-300 block mb-1">BELOHNUNG / NAME</label>
+                    <input type="text" id="goal-input-name" maxlength="24" placeholder="z.B. Neue Sneaker" class="w-full bg-[#130628] text-white border-2 border-[#7c3aed] p-2 outline-none font-sans text-sm font-bold rounded">
+                </div>
+                <div>
+                    <label class="text-purple-300 block mb-1">ZIEL-BETRAG (€)</label>
+                    <input type="number" step="5" min="5" max="100000" id="goal-input-target" class="w-full bg-[#130628] text-white border-2 border-[#7c3aed] p-2 outline-none font-sans text-sm font-bold rounded">
+                </div>
+                <button onclick="saveGoal()" class="w-full bg-emerald-600 hover:bg-emerald-500 border-b-4 border-emerald-900 rounded text-white py-2.5 text-[7px] active:translate-y-0.5 transition-all cursor-pointer mt-1">
+                    ZIEL SPEICHERN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHURIKEN-ABWEHR MINIGAME MODAL -->
+    <div id="minigame-modal" class="hidden-app fixed inset-0 z-[90] bg-[#060211]/98 flex flex-col pt-safe pb-safe">
+        <div class="w-full max-w-[600px] mx-auto flex-1 flex flex-col p-3">
+            <!-- Top Arcade HUD -->
+            <div class="gba-dialog !border-2 !border-cyan-400 !bg-[#130628] p-2.5 mb-2 flex items-center justify-between gap-2">
+                <div class="flex flex-col">
+                    <span class="font-pixel text-[5px] text-cyan-400">ZEIT</span>
+                    <span id="mg-timer" class="font-pixel text-[11px] text-white">01:00</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span id="mg-combo" class="font-pixel text-[6px] text-amber-300">COMBO x1</span>
+                    <span id="mg-score" class="font-pixel text-[11px] text-cyan-300">0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="mg-shields" class="text-sm tracking-tighter">🛡️🛡️🛡️</span>
+                    <button onclick="closeMinigame(true)" class="bg-red-900/80 hover:bg-red-700 border border-red-400 text-white font-pixel text-[7px] px-2 py-1.5 rounded cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <!-- Arcade Arena Canvas Wrapper -->
+            <div id="mg-stage" class="flex-1 relative gba-dark-box !border-2 !border-cyan-500/70 overflow-hidden bg-[#070316]">
+                <canvas id="mg-canvas" class="w-full h-full block"></canvas>
+
+                <!-- Hint Banner at Start -->
+                <div id="mg-hint" class="absolute top-3 left-3 right-3 text-center pointer-events-none transition-opacity duration-500">
+                    <span class="font-pixel text-[6px] text-cyan-200 bg-black/75 border border-cyan-500/60 px-2.5 py-1 rounded inline-block">
+                        TIPPE AUF SMOG-WOLKEN, UM SHURIKEN ZU WERFEN!
+                    </span>
+                </div>
+
+                <!-- End Screen Overlay -->
+                <div id="mg-result-overlay" class="hidden-app absolute inset-0 bg-[#070214]/92 flex flex-col items-center justify-center p-5 text-center z-20">
+                    <div class="text-4xl mb-2" id="mg-result-icon">🏆</div>
+                    <h2 id="mg-result-title" class="font-pixel text-[12px] text-cyan-300 mb-2">SCHMACHT ABGEWEHRT!</h2>
+                    <p id="mg-result-sub" class="font-pixel text-[6px] text-purple-200 leading-[1.8] mb-4 max-w-xs">
+                        Stark durchgehalten! Der akute Drang flacht jetzt ab – du hast die Kontrolle behalten.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 w-full max-w-xs mb-4">
+                        <div class="bg-[#130628] border border-cyan-500/60 p-2.5 rounded">
+                            <span class="font-pixel text-[5px] text-purple-300 block mb-1">PUNKTE</span>
+                            <span id="mg-res-score" class="font-pixel text-[11px] text-cyan-300">0</span>
+                        </div>
+                        <div class="bg-[#130628] border border-emerald-500/60 p-2.5 rounded">
+                            <span class="font-pixel text-[5px] text-purple-300 block mb-1">BELOHNUNG</span>
+                            <span id="mg-res-reward" class="font-pixel text-[9px] text-emerald-400">+45 XP</span>
+                        </div>
+                    </div>
+                    <div id="mg-new-record" class="hidden-app font-pixel text-[6px] text-amber-300 bg-amber-950/70 border border-amber-400 px-3 py-1 rounded mb-4 animate-pulse">
+                        ⭐ NEUER HIGHSCORE!
+                    </div>
+                    <button onclick="finishMinigameAndAttack()" class="w-full max-w-xs bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[8px] font-bold py-3 px-4 rounded border-b-4 border-cyan-700 active:translate-y-0.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.5)]">
+                        ⚔️ SUPER-ANGRIFF & ZURÜCK
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- BADGE MODAL -->
@@ -738,7 +989,7 @@
                         <span>🔄</span>
                         <span>APP JETZT AKTUALISIEREN</span>
                     </button>
-                    <span class="text-[5px] text-purple-300 block mt-1 text-center">Version 3.1 • Lädt neueste Version vom Server</span>
+                    <span class="text-[5px] text-purple-300 block mt-1 text-center">Version 4.0 • Lädt neueste Version vom Server</span>
                 </div>
                 
                 <div class="pt-2 flex flex-col gap-2">
@@ -758,6 +1009,13 @@
 
     <!-- LOGIC -->
     <script>
+        const EARLY_MILESTONES = [
+            { reqSecs: 20 * 60,   name: "Puls normal",   icon: "❤️", reqStr: "20 Min", desc: "WHO: Bereits nach 20 Minuten normalisieren sich dein Puls und Blutdruck spürbar." },
+            { reqSecs: 2 * 3600,  name: "Nikotin ↓",     icon: "💧", reqStr: "2 Std",  desc: "WHO: Der Nikotinspiegel im Blut fällt rapide – dein Körper schaltet auf Entgiftung." },
+            { reqSecs: 8 * 3600,  name: "Mehr O₂",       icon: "🫁", reqStr: "8 Std",  desc: "WHO: Der Sauerstoffgehalt im Blut steigt deutlich an. Muskeln & Gehirn tanken auf." },
+            { reqSecs: 12 * 3600, name: "CO halbiert",   icon: "✨", reqStr: "12 Std", desc: "WHO: Das giftige Kohlenmonoxid im Blut hat sich halbiert. Dein Herz arbeitet leichter." }
+        ];
+
         const BADGES = [
             { id: 'badge-1', reqSecs: 86400, name: "Steinorden", icon: "🪨", desc: "WHO: Kohlenmonoxid im Blut sinkt auf Normalniveau. Die Lunge klärt auf.", reqStr: "24 Std" },
             { id: 'badge-2', reqSecs: 3 * 86400, name: "Knöchelorden", icon: "🥋", desc: "WHO: Bronchien entspannen sich, die Atmung wird merklich leichter. Energielevel steigt.", reqStr: "3 Tage" },
@@ -769,15 +1027,62 @@
             { id: 'badge-8', reqSecs: 365 * 86400, name: "Champion", icon: "👑", desc: "WHO: Das Risiko für eine koronare Herzkrankheit hat sich halbiert!", reqStr: "1 Jahr" },
         ];
 
+        const BOSSES = [
+            { name: "Smog-Spore",    lv: 3,  reqSecs: 2 * 3600,    reqStr: "2 Std",    c1: "#6b21a8", c2: "#9333ea", c3: "#7e22ce", eye: "#38bdf8", horn: false, crown: false },
+            { name: "Qualm-Wicht",   lv: 7,  reqSecs: 8 * 3600,    reqStr: "8 Std",    c1: "#4c1d95", c2: "#7c3aed", c3: "#6d28d9", eye: "#facc15", horn: false, crown: false },
+            { name: "Teer-Schleim",  lv: 12, reqSecs: 24 * 3600,   reqStr: "24 Std",   c1: "#1e293b", c2: "#475569", c3: "#334155", eye: "#4ade80", horn: false, crown: false },
+            { name: "Asche-Geist",   lv: 18, reqSecs: 3 * 86400,   reqStr: "3 Tage",   c1: "#3f3f46", c2: "#71717a", c3: "#52525b", eye: "#fb923c", horn: true,  crown: false },
+            { name: "Nikotin-Alp",   lv: 28, reqSecs: 7 * 86400,   reqStr: "7 Tage",   c1: "#7f1d1d", c2: "#b91c1c", c3: "#991b1b", eye: "#fde047", horn: true,  crown: false },
+            { name: "Nebel-Golem",   lv: 40, reqSecs: 14 * 86400,  reqStr: "14 Tage",  c1: "#134e4a", c2: "#0f766e", c3: "#115e59", eye: "#22d3ee", horn: true,  crown: false },
+            { name: "Gift-Hydra",    lv: 55, reqSecs: 30 * 86400,  reqStr: "1 Monat",  c1: "#3b0764", c2: "#a21caf", c3: "#86198f", eye: "#f43f5e", horn: true,  crown: false },
+            { name: "Schatten-Smog", lv: 70, reqSecs: 90 * 86400,  reqStr: "3 Monate", c1: "#0f172a", c2: "#312e81", c3: "#1e1b4b", eye: "#e879f9", horn: true,  crown: false },
+            { name: "Dampf-Titan",   lv: 85, reqSecs: 180 * 86400, reqStr: "6 Monate", c1: "#450a0a", c2: "#c2410c", c3: "#9a3412", eye: "#38bdf8", horn: true,  crown: true  },
+            { name: "Smog-Mon",      lv: 99, reqSecs: 365 * 86400, reqStr: "1 Jahr",   c1: "#581c87", c2: "#9333ea", c3: "#7e22ce", eye: "#00f0ff", horn: true,  crown: true  }
+        ];
+
+        const TRIGGERS = [
+            { id: 'stress',     label: 'Stress',       icon: '⚡', tip: '1 Zyklus 4-7-8 Wasser-Shuriken senkt deinen Stress-Puls in 60 Sek. und killt den Drang!' },
+            { id: 'kaffee',     label: 'Kaffee',       icon: '☕', tip: 'Trink deinen Kaffee mal mit der anderen Hand oder starte direkt 60s Shuriken-Abwehr dazu.' },
+            { id: 'langeweile', label: 'Langeweile',   icon: '😐', tip: 'Hände beschäftigen! 60 Sek. Shuriken-Abwehr überbrücken die Langeweile-Welle spielend.' },
+            { id: 'alkohol',    label: 'Alkohol',      icon: '🍺', tip: 'Trink zwischen Drinks ein Glas Wasser & sammle bewusst „Schmacht besiegt“-Angriffe.' },
+            { id: 'routine',    label: 'Routine',      icon: '🔄', tip: 'Durchbrich das Ritual direkt nach dem Essen: kurz aufstehen, Glas Wasser oder Kaugummi.' },
+            { id: 'sozial',     label: 'Gesellschaft', icon: '👥', tip: 'Halte ein Getränk in der Hand & sag dir: „Ich brauch das nicht, um dabei zu sein.“' }
+        ];
+
+        const RANKS = [
+            { minLv: 1,  title: "Froxy-Schüler",       aura: "" },
+            { minLv: 3,  title: "Ninja-Lehrling",      aura: "rank-aura-1" },
+            { minLv: 6,  title: "Amphizel-Krieger",    aura: "rank-aura-2" },
+            { minLv: 10, title: "Quajutsu-Meister",    aura: "rank-aura-3" },
+            { minLv: 15, title: "Ash-Quajutsu ⚡",     aura: "rank-aura-4" },
+            { minLv: 25, title: "Rauchfrei-Legende 👑", aura: "rank-aura-5" }
+        ];
+
         let AppState = {
-            smokeLogs: [], 
+            smokeLogs: [],
+            triggerLogs: [],
+            cravingsResisted: 0,
+            cravingLog: [],
+            bossDamageBonus: 0,
+            bossStageWave: 1,
+            bossesDefeated: 0,
+            lastBossStage: 0,
+            breatheCyclesTotal: 0,
+            breatheCyclesToday: 0,
+            minigameHighScore: 0,
+            minigamePlayedToday: 0,
+            dailyCheckInDate: '',
+            dailyCheckInStreak: 0,
+            dailyQuestDate: '',
+            dailyQuestsClaimed: { checkin: false, resist: false, breathe: false, minigame: false, bonus: false },
+            savingsGoal: { name: 'Neue Sneaker', target: 120 },
             pricePerPack: 10.0,
             cigsPerPack: 20,
             cigsPerDay: 20,
             xp: 0,
             hp: 100,
             lastKnownSmokeFreeSecs: 0,
-            maxSmokeFreeSecsReached: 0, // Records all-time best streak for badge history!
+            maxSmokeFreeSecsReached: 0,
             championSeen: false,
             lastUpdate: Date.now(),
             startDate: Date.now()
@@ -790,6 +1095,11 @@
         let isBreathing = false;
         let undoTimeout;
         let updateToastTimeout;
+        let lastKnownLevel = null;
+        let lastResistClickTs = 0;
+        let currentBossRenderedIdx = -1;
+        let breatheSessionCycles = 0;
+        let pendingMinigameReward = null;
 
         // ====== AUTHENTIC 8-BIT / GBA POKEMON RETRO AUDIO ENGINE ======
         let audioCtx = null;
@@ -1012,6 +1322,39 @@
                         osc.stop(now + 8.0);
                         activeBreatheNodes.push(osc, gain);
                     });
+                } else if (type === 'hydro_pump') {
+                    // Big Water Super Attack sound
+                    playNoise(ctx, 0.45, 0.38);
+                    const freqs = [220, 440, 660, 880];
+                    freqs.forEach((f, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.04);
+                        osc.frequency.exponentialRampToValueAtTime(f * 2.1, now + 0.4);
+                        gain.gain.setValueAtTime(0.14, now + idx * 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + idx * 0.04);
+                        osc.stop(now + 0.45);
+                    });
+                } else if (type === 'boss_ko') {
+                    // Retro Boss KO explosion + victory chime
+                    playNoise(ctx, 0.5, 0.45);
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(freq, now + 0.15 + i * 0.09);
+                        gain.gain.setValueAtTime(0.16, now + 0.15 + i * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15 + i * 0.09 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + 0.15 + i * 0.09);
+                        osc.stop(now + 0.15 + i * 0.09 + 0.25);
+                    });
                 } else if (type === 'fanfare') {
                     const notes = [523.25, 523.25, 523.25, 659.25, 783.99, 1046.50];
                     const times = [0, 0.12, 0.24, 0.36, 0.48, 0.65];
@@ -1053,14 +1396,14 @@
             setTimeout(() => el.remove(), 3000);
         }
 
-        // Ash-Quajutsu Attack Animation (Water Shuriken)
-        function playAttackAnimation(onHit) {
+        // Ash-Quajutsu Attack Animation (Water Shuriken / Super Hydro-Pumpe)
+        function playAttackAnimation(onHit, isSuper = false) {
             getAudioContext();
             const player = document.getElementById('player-sprite');
             const enemy = document.getElementById('smogmon-svg');
             const fxLayer = document.getElementById('battle-fx-layer');
             
-            playSound('attack_whoosh');
+            playSound(isSuper ? 'hydro_pump' : 'attack_whoosh');
 
             if(!player || !enemy || !fxLayer) { if(onHit) onHit(); return; }
             
@@ -1072,25 +1415,28 @@
             player.animate([
                 { transform: 'translate(0,0) scale(1)' },
                 { transform: 'translate(-20px, 10px) scale(0.9)', offset: 0.3 },
-                { transform: 'translate(30px, -20px) scale(1.1)', offset: 0.6 },
+                { transform: isSuper ? 'translate(42px, -28px) scale(1.25)' : 'translate(30px, -20px) scale(1.1)', offset: 0.6 },
                 { transform: 'translate(0,0) scale(1)' }
             ], { duration: 500, easing: 'ease-out' });
 
             setTimeout(() => {
+                const sizeClass = isSuper ? 'w-20 h-20' : 'w-12 h-12';
+                const half = isSuper ? 40 : 24;
                 const shuriken = document.createElement('div');
                 shuriken.innerHTML = `
-                    <svg viewBox="0 0 100 100" class="w-12 h-12 drop-shadow-[0_0_12px_#00f0ff]">
-                        <path d="M50,4 C54,26 74,46 96,50 C74,54 54,74 50,96 C46,74 26,54 4,50 C26,46 46,26 50,4 Z" fill="#00f0ff"/>
+                    <svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-[0_0_${isSuper ? '22px' : '12px'}_#00f0ff]">
+                        <path d="M50,4 C54,26 74,46 96,50 C74,54 54,74 50,96 C46,74 26,54 4,50 C26,46 46,26 50,4 Z" fill="${isSuper ? '#38bdf8' : '#00f0ff'}"/>
+                        ${isSuper ? '<path d="M50,14 C54,32 68,46 86,50 C68,54 54,68 50,86 C46,68 32,54 14,50 C32,46 46,32 50,14 Z" fill="#ffffff" opacity="0.85"/>' : ''}
                         <circle cx="50" cy="50" r="12" fill="#0284c7"/>
                         <circle cx="50" cy="50" r="5" fill="#ffffff"/>
                     </svg>
                 `;
                 shuriken.className = 'absolute z-50 pointer-events-none';
                 
-                const startX = (pRect.left + pRect.width/2) - bRect.left - 24;
-                const startY = (pRect.top + pRect.height/2) - bRect.top - 24;
-                const endX = (eRect.left + eRect.width/2) - bRect.left - 24;
-                const endY = (eRect.top + eRect.height/2) - bRect.top - 24;
+                const startX = (pRect.left + pRect.width/2) - bRect.left - half;
+                const startY = (pRect.top + pRect.height/2) - bRect.top - half;
+                const endX = (eRect.left + eRect.width/2) - bRect.left - half;
+                const endY = (eRect.top + eRect.height/2) - bRect.top - half;
                 
                 shuriken.style.left = startX + 'px';
                 shuriken.style.top = startY + 'px';
@@ -1098,13 +1444,19 @@
                 
                 shuriken.animate([
                     { transform: 'translate(0px, 0px) rotate(0deg) scale(0.5)' },
-                    { transform: `translate(${endX - startX}px, ${endY - startY}px) rotate(1440deg) scale(1.6)` }
-                ], { duration: 350, easing: 'ease-in' }).onfinish = () => {
+                    { transform: `translate(${endX - startX}px, ${endY - startY}px) rotate(${isSuper ? 2160 : 1440}deg) scale(${isSuper ? 2.0 : 1.6})` }
+                ], { duration: isSuper ? 420 : 350, easing: 'ease-in' }).onfinish = () => {
                     shuriken.remove();
                     playSound('shuriken_hit');
+                    if (isSuper) {
+                        const flash = document.createElement('div');
+                        flash.className = 'absolute inset-0 bg-cyan-300/40 z-40 pointer-events-none';
+                        fxLayer.appendChild(flash);
+                        flash.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 350 }).onfinish = () => flash.remove();
+                    }
                     if(onHit) onHit();
                 };
-            }, 250);
+            }, 220);
             
             setTimeout(() => { player.classList.add('idle-breathe'); }, 500);
         }
@@ -1167,6 +1519,8 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadState();
+            syncDailyReset();
+            initEarlyMilestonesDOM();
             initBadgesDOM();
             
             // Register Service Worker for PWA with auto-update
@@ -1227,9 +1581,13 @@
                     const badgeModal = document.getElementById('badge-modal');
                     const champModal = document.getElementById('champion-modal');
                     const settingsModal = document.getElementById('view-settings');
+                    const goalModal = document.getElementById('goal-modal');
+                    const mgModal = document.getElementById('minigame-modal');
                     if (badgeModal && !badgeModal.classList.contains('hidden-app')) closeBadgeInfo();
                     if (champModal && !champModal.classList.contains('hidden-app')) closeChampionModal();
                     if (settingsModal && !settingsModal.classList.contains('hidden-app')) toggleSettings();
+                    if (goalModal && !goalModal.classList.contains('hidden-app')) closeGoalModal();
+                    if (mgModal && !mgModal.classList.contains('hidden-app')) closeMinigame(true);
                 }
             });
             
@@ -1247,6 +1605,8 @@
             
             startEngine();
             renderChart(chartMode);
+            renderDailyQuests();
+            renderTriggerAnalytics();
             
             setInterval(spawnSpore, 1200);
         });
@@ -1329,6 +1689,73 @@
             return `${m}m ${secs%60}s`;
         }
 
+        function getLocalDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function syncDailyReset() {
+            const today = getLocalDateKey();
+            if (AppState.dailyQuestDate !== today) {
+                AppState.dailyQuestDate = today;
+                AppState.breatheCyclesToday = 0;
+                AppState.minigamePlayedToday = 0;
+                AppState.dailyQuestsClaimed = { checkin: false, resist: false, breathe: false, minigame: false, bonus: false };
+                // Check if streak broke (missed yesterday)
+                if (AppState.dailyCheckInDate) {
+                    const yest = new Date();
+                    yest.setDate(yest.getDate() - 1);
+                    const yestKey = getLocalDateKey(yest);
+                    if (AppState.dailyCheckInDate !== today && AppState.dailyCheckInDate !== yestKey) {
+                        AppState.dailyCheckInStreak = 0;
+                    }
+                }
+                saveState();
+            }
+        }
+
+        function initEarlyMilestonesDOM() {
+            const container = document.getElementById('early-milestones-container');
+            if (!container) return;
+            container.innerHTML = '';
+            EARLY_MILESTONES.forEach((m, i) => {
+                container.innerHTML += `
+                    <div id="early-chip-${i}" onclick="showEarlyMilestoneInfo(${i})" class="early-chip rounded p-1.5 flex flex-col items-center text-center cursor-pointer hover:brightness-125">
+                        <span class="text-sm mb-0.5">${m.icon}</span>
+                        <span class="font-pixel text-[4.5px] text-white leading-tight truncate w-full">${m.name}</span>
+                        <div class="w-full bg-[#070212] h-1 rounded-sm overflow-hidden my-1">
+                            <div id="early-prog-${i}" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
+                        </div>
+                        <span id="early-time-${i}" class="font-pixel text-[4px] text-purple-300">${m.reqStr}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function showEarlyMilestoneInfo(idx) {
+            playSound('click');
+            const m = EARLY_MILESTONES[idx];
+            const now = Date.now();
+            const lastSmokeTime = AppState.smokeLogs.length > 0 ? AppState.smokeLogs[AppState.smokeLogs.length - 1] : AppState.startDate;
+            const smokeFreeSecs = Math.max(0, Math.floor((now - lastSmokeTime) / 1000));
+            const isActive = smokeFreeSecs >= m.reqSecs;
+
+            document.getElementById('badge-modal-icon').innerText = m.icon;
+            document.getElementById('badge-modal-title').innerText = m.name;
+            document.getElementById('badge-modal-time').innerText = `MEILENSTEIN: ${m.reqStr}`;
+            document.getElementById('badge-modal-desc').innerText = m.desc;
+
+            const statusTag = document.getElementById('badge-modal-status-tag');
+            if (isActive) {
+                statusTag.innerHTML = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400 px-2 py-1 rounded">✓ ERREICHT!</span>`;
+            } else {
+                statusTag.innerHTML = `<span class="bg-purple-950 text-purple-300 border border-purple-700 px-2 py-1 rounded">NOCH ${formatTimeLeft(m.reqSecs - smokeFreeSecs)}</span>`;
+            }
+            document.getElementById('badge-modal').classList.remove('hidden-app');
+        }
+
         function initBadgesDOM() {
             const container = document.getElementById('badges-container');
             container.innerHTML = '';
@@ -1369,6 +1796,25 @@
                     const parsed = JSON.parse(saved);
                     AppState = { ...AppState, ...parsed };
                     if (!Array.isArray(AppState.smokeLogs)) AppState.smokeLogs = [];
+                    if (!Array.isArray(AppState.triggerLogs)) AppState.triggerLogs = [];
+                    if (!Array.isArray(AppState.cravingLog)) AppState.cravingLog = [];
+                    AppState.cravingsResisted = Math.max(0, parseInt(AppState.cravingsResisted) || 0);
+                    AppState.bossDamageBonus = Math.max(0, parseFloat(AppState.bossDamageBonus) || 0);
+                    AppState.bossStageWave = Math.max(1, parseInt(AppState.bossStageWave) || 1);
+                    AppState.bossesDefeated = Math.max(0, parseInt(AppState.bossesDefeated) || 0);
+                    AppState.lastBossStage = Math.max(0, parseInt(AppState.lastBossStage) || 0);
+                    AppState.breatheCyclesTotal = Math.max(0, parseInt(AppState.breatheCyclesTotal) || 0);
+                    AppState.breatheCyclesToday = Math.max(0, parseInt(AppState.breatheCyclesToday) || 0);
+                    AppState.minigameHighScore = Math.max(0, parseInt(AppState.minigameHighScore) || 0);
+                    AppState.minigamePlayedToday = Math.max(0, parseInt(AppState.minigamePlayedToday) || 0);
+                    AppState.dailyCheckInStreak = Math.max(0, parseInt(AppState.dailyCheckInStreak) || 0);
+                    if (!AppState.dailyQuestsClaimed || typeof AppState.dailyQuestsClaimed !== 'object') {
+                        AppState.dailyQuestsClaimed = { checkin: false, resist: false, breathe: false, minigame: false, bonus: false };
+                    }
+                    if (!AppState.savingsGoal || !AppState.savingsGoal.name) {
+                        AppState.savingsGoal = { name: 'Neue Sneaker', target: 120 };
+                    }
+                    AppState.savingsGoal.target = Math.max(5, parseFloat(AppState.savingsGoal.target) || 120);
                     AppState.pricePerPack = Math.max(0.1, parseFloat(AppState.pricePerPack) || 10.0);
                     AppState.cigsPerPack = Math.max(1, parseInt(AppState.cigsPerPack) || 20);
                     AppState.cigsPerDay = Math.max(1, parseInt(AppState.cigsPerDay) || 20);
@@ -1549,7 +1995,57 @@
             }
         }
 
+        function getPlayerRank(level) {
+            let current = RANKS[0];
+            for (const r of RANKS) {
+                if (level >= r.minLv) current = r;
+            }
+            return current;
+        }
+
+        function renderBossAppearance(stageIdx) {
+            if (currentBossRenderedIdx === stageIdx) return;
+            currentBossRenderedIdx = stageIdx;
+            const boss = BOSSES[Math.min(stageIdx, BOSSES.length - 1)];
+            const outer = document.getElementById('boss-body-outer');
+            const inner = document.getElementById('boss-body-inner');
+            const o1 = document.getElementById('boss-orb-1');
+            const o2 = document.getElementById('boss-orb-2');
+            const o3 = document.getElementById('boss-orb-3');
+            const eyeL = document.getElementById('boss-eye-l');
+            const eyeR = document.getElementById('boss-eye-r');
+            const horns = document.getElementById('boss-horns');
+            const crown = document.getElementById('boss-crown');
+            if (outer) outer.setAttribute('fill', boss.c1);
+            if (inner) inner.setAttribute('fill', boss.c2);
+            if (o1) o1.setAttribute('fill', boss.c3);
+            if (o2) o2.setAttribute('fill', boss.c3);
+            if (o3) o3.setAttribute('fill', boss.c3);
+            if (eyeL) eyeL.setAttribute('fill', boss.eye);
+            if (eyeR) eyeR.setAttribute('fill', boss.eye);
+            if (horns) horns.style.display = boss.horn ? 'block' : 'none';
+            if (crown) crown.style.display = boss.crown ? 'block' : 'none';
+        }
+
+        function triggerBossKO(bossName, isStageAdvance) {
+            playSound('boss_ko');
+            const sprite = document.getElementById('smogmon-svg');
+            if (sprite) {
+                sprite.classList.remove('anim-boss-ko', 'anim-boss-spawn');
+                void sprite.offsetWidth;
+                sprite.classList.add('anim-boss-ko');
+                setTimeout(() => {
+                    sprite.classList.remove('anim-boss-ko');
+                    sprite.classList.add('anim-boss-spawn');
+                    setTimeout(() => sprite.classList.remove('anim-boss-spawn'), 600);
+                }, 760);
+            }
+            const bonusXp = isStageAdvance ? 75 : 50;
+            showFloatingText(isStageAdvance ? `${bossName.toUpperCase()} BESIEGT! +${bonusXp} XP` : `BOSS K.O.! +${bonusXp} XP`, '#facc15');
+        }
+
         function updateDashboard(forceSave, silentBadges = false) {
+            syncDailyReset();
             const now = Date.now();
             const diffSecs = Math.max(0, (now - AppState.lastUpdate) / 1000);
             
@@ -1561,12 +2057,9 @@
             const smokeFreeSecs = Math.max(0, Math.floor((now - lastSmokeTime) / 1000));
             AppState.lastKnownSmokeFreeSecs = smokeFreeSecs; 
             
-            // Update all-time highest streak to remember achieved badges
             if (smokeFreeSecs > AppState.maxSmokeFreeSecsReached) {
                 AppState.maxSmokeFreeSecsReached = smokeFreeSecs;
             }
-            
-            if (forceSave || Math.random() < 0.05) saveState();
             
             // Timer
             const d = Math.floor(smokeFreeSecs / 86400);
@@ -1577,44 +2070,121 @@
             const timerEl = document.getElementById('live-timer');
             if(timerEl) timerEl.innerText = `${d}T ${pad(h)}H ${pad(m)}M ${pad(s)}S`;
 
-            // Player Level
+            // Header Streak Pill
+            const streakValEl = document.getElementById('header-streak-val');
+            if (streakValEl) streakValEl.innerText = `${AppState.dailyCheckInStreak || 0}T`;
+
+            // Player Level, XP Bar & Rank Aura
             const level = Math.max(1, Math.floor(Math.sqrt(AppState.xp / 10)) + 1);
+            if (lastKnownLevel !== null && level > lastKnownLevel && !silentBadges) {
+                playSound('level');
+                showFloatingText(`LEVEL UP! LV ${level}`, '#facc15');
+            }
+            lastKnownLevel = level;
+
+            const currLevelXp = 10 * (level - 1) * (level - 1);
+            const nextLevelXp = 10 * level * level;
+            const xpPct = Math.max(0, Math.min(100, ((AppState.xp - currLevelXp) / (nextLevelXp - currLevelXp)) * 100));
+
             const lvlEl = document.getElementById('player-lvl');
             if (lvlEl) lvlEl.innerText = `Lv ${level}`;
+            const xpValEl = document.getElementById('player-xp-val');
+            const xpBarEl = document.getElementById('player-xp-bar');
+            if (xpValEl) xpValEl.innerText = `${Math.floor(xpPct)}%`;
+            if (xpBarEl) xpBarEl.style.width = `${xpPct.toFixed(1)}%`;
+
+            const rank = getPlayerRank(level);
+            const rankSubEl = document.getElementById('player-rank-sub');
+            if (rankSubEl) rankSubEl.innerText = rank.title;
+            const playerSprite = document.getElementById('player-sprite');
+            if (playerSprite) {
+                playerSprite.classList.remove('rank-aura-1', 'rank-aura-2', 'rank-aura-3', 'rank-aura-4', 'rank-aura-5');
+                if (rank.aura) playerSprite.classList.add(rank.aura);
+            }
             
             // Player HP
             setHpBar('player-hp-bar', AppState.hp);
             const hpValEl = document.getElementById('player-hp-val');
             if(hpValEl) hpValEl.innerText = `${Math.floor(AppState.hp)}/100`;
 
-            // Smog-Mon 1-Year HP
-            const oneYearSecs = 365 * 86400; // 31536000
-            const smogMonHpPct = Math.max(0, 100 - ((smokeFreeSecs / oneYearSecs) * 100));
-            
+            // STAGED BOSS SYSTEM
+            const oneYearSecs = 365 * 86400;
+            let stageIdx = BOSSES.findIndex(b => smokeFreeSecs < b.reqSecs);
+            const allDefeated = stageIdx === -1;
+            if (allDefeated) stageIdx = BOSSES.length - 1;
+
+            // Detect stage advancement (time-based boss victory!)
+            if (stageIdx > AppState.lastBossStage) {
+                const defeatedBoss = BOSSES[AppState.lastBossStage];
+                AppState.lastBossStage = stageIdx;
+                AppState.bossStageWave = 1;
+                AppState.bossDamageBonus = 0;
+                if (!silentBadges && defeatedBoss) {
+                    AppState.bossesDefeated++;
+                    AppState.xp += 75;
+                    triggerBossKO(defeatedBoss.name, true);
+                }
+                forceSave = true;
+            } else if (stageIdx < AppState.lastBossStage) {
+                AppState.lastBossStage = stageIdx;
+                AppState.bossStageWave = 1;
+                AppState.bossDamageBonus = 0;
+            }
+
+            const currentBoss = BOSSES[stageIdx];
+            renderBossAppearance(stageIdx);
+
+            const prevReq = stageIdx === 0 ? 0 : BOSSES[stageIdx - 1].reqSecs;
+            const stageDuration = Math.max(1, currentBoss.reqSecs - prevReq);
+            const timeProgressPct = allDefeated ? 100 : Math.min(100, Math.max(0, ((smokeFreeSecs - prevReq) / stageDuration) * 100));
+
+            let bossHpPct = 0;
+            if (!allDefeated) {
+                const waveBase = (AppState.bossStageWave > 1) ? Math.max(30, 100 - timeProgressPct) : (100 - timeProgressPct);
+                bossHpPct = Math.max(0, waveBase - AppState.bossDamageBonus);
+                if (bossHpPct <= 0 && AppState.bossDamageBonus > 0) {
+                    // Active Combat K.O.!
+                    AppState.bossesDefeated++;
+                    AppState.xp += 50;
+                    AppState.bossStageWave++;
+                    AppState.bossDamageBonus = 0;
+                    triggerBossKO(currentBoss.name, false);
+                    bossHpPct = Math.max(30, 100 - timeProgressPct);
+                    forceSave = true;
+                }
+            }
+
+            const bossNameEl = document.getElementById('boss-name');
+            const bossLvlEl = document.getElementById('boss-lvl');
+            const bossStageTagEl = document.getElementById('boss-stage-tag');
+            if (bossNameEl) bossNameEl.innerText = currentBoss.name;
+            if (bossLvlEl) bossLvlEl.innerText = `Lv ${currentBoss.lv + (AppState.bossStageWave - 1)}`;
+            if (bossStageTagEl) {
+                bossStageTagEl.innerText = allDefeated
+                    ? 'ALLE BESIEGT!'
+                    : (AppState.bossStageWave > 1 ? `ET.${stageIdx + 1}/10 • W${AppState.bossStageWave}` : `ETAPPE ${stageIdx + 1}/10`);
+            }
             const smogHpVal = document.getElementById('smogmon-hp-val');
-            if(smogHpVal) smogHpVal.innerText = `${smogMonHpPct.toFixed(1)}%`;
-            setHpBar('smogmon-hp-bar', smogMonHpPct);
+            if(smogHpVal) smogHpVal.innerText = `${bossHpPct.toFixed(1)}%`;
+            setHpBar('smogmon-hp-bar', bossHpPct);
             
             const smogMonSprite = document.getElementById('smogmon-svg');
             if (smogMonSprite) {
-                if (smogMonHpPct <= 0) {
+                if (allDefeated) {
                     smogMonSprite.style.opacity = "0";
-                } else if (smogMonHpPct < 25) {
-                    smogMonSprite.style.opacity = "0.3";
-                    smogMonSprite.style.filter = "grayscale(100%) blur(1px)";
-                } else if (smogMonHpPct < 50) {
-                    smogMonSprite.style.opacity = "0.6";
-                    smogMonSprite.style.filter = "grayscale(70%)";
-                } else if (smogMonHpPct < 75) {
+                } else if (bossHpPct < 25) {
+                    smogMonSprite.style.opacity = "0.55";
+                    smogMonSprite.style.filter = "grayscale(75%)";
+                } else if (bossHpPct < 50) {
                     smogMonSprite.style.opacity = "0.8";
-                    smogMonSprite.style.filter = "grayscale(30%)";
+                    smogMonSprite.style.filter = "grayscale(35%)";
                 } else {
                     smogMonSprite.style.opacity = "1";
                     smogMonSprite.style.filter = "none";
                 }
             }
 
-            // Finance
+            // Finance & Combat Stats
             const cigCost = (AppState.cigsPerPack > 0) ? (AppState.pricePerPack / AppState.cigsPerPack) : 0.50;
             const actualCost = AppState.smokeLogs.length * cigCost; 
             const dailyCost = (AppState.cigsPerDay || 20) * cigCost;
@@ -1622,20 +2192,86 @@
 
             const costEl = document.getElementById('total-cost');
             const saveEl = document.getElementById('total-saved');
+            const resEl = document.getElementById('total-resisted');
+            const koEl = document.getElementById('total-bosses-ko');
             if(costEl) costEl.innerText = `€ ${actualCost.toFixed(2).replace('.', ',')}`;
             if(saveEl) saveEl.innerText = `€ ${gespart.toFixed(2).replace('.', ',')}`;
+            if(resEl) resEl.innerText = `${AppState.cravingsResisted}×`;
+            if(koEl) koEl.innerText = `${AppState.bossesDefeated} K.O. SIEGE`;
 
-            // Sync Pokédex Analytics Live Badges
+            // Update Savings Goal Tracker
+            const goal = AppState.savingsGoal || { name: 'Neue Sneaker', target: 120 };
+            const goalPct = Math.min(100, Math.max(0, (gespart / Math.max(1, goal.target)) * 100));
+            const goalTitleEl = document.getElementById('goal-title');
+            const goalBarEl = document.getElementById('goal-prog-bar');
+            const goalPctEl = document.getElementById('goal-pct');
+            const goalMoneyEl = document.getElementById('goal-money-text');
+            const goalEtaEl = document.getElementById('goal-eta');
+            if (goalTitleEl) goalTitleEl.innerText = goal.name.toUpperCase();
+            if (goalBarEl) goalBarEl.style.width = `${goalPct.toFixed(1)}%`;
+            if (goalPctEl) goalPctEl.innerText = `${goalPct.toFixed(1)}%`;
+            if (goalMoneyEl) goalMoneyEl.innerText = `€ ${gespart.toFixed(2).replace('.', ',')} / € ${Number(goal.target).toFixed(2).replace('.', ',')}`;
+            if (goalEtaEl) {
+                if (gespart >= goal.target) {
+                    goalEtaEl.innerText = '🎉 ZIEL ERREICHT! GÖNN DIR!';
+                    goalEtaEl.className = 'text-amber-300';
+                } else {
+                    const remDays = dailyCost > 0 ? (goal.target - gespart) / dailyCost : 0;
+                    goalEtaEl.className = 'text-purple-300';
+                    if (remDays < 1) {
+                        const remHours = Math.max(1, Math.ceil(remDays * 24));
+                        goalEtaEl.innerText = `Noch ca. ${remHours} Std`;
+                    } else {
+                        goalEtaEl.innerText = `Noch ca. ${Math.ceil(remDays)} Tage`;
+                    }
+                }
+            }
+
+            // Sync Pokédex Analytics Live Badges & Highscore
             const nowDate = new Date(now);
             const startOfToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
             let todayCount = 0;
             AppState.smokeLogs.forEach(ts => { if (ts >= startOfToday) todayCount++; });
             const elToday = document.getElementById('stat-count-today');
             const elSaved = document.getElementById('stat-money-saved');
+            const elResTotal = document.getElementById('stat-resisted-total');
+            const elMgBest = document.getElementById('mg-highscore-label');
             if (elToday) elToday.innerText = todayCount;
             if (elSaved) elSaved.innerText = `${gespart.toFixed(2).replace('.', ',')}€`;
+            if (elResTotal) elResTotal.innerText = AppState.cravingsResisted;
+            if (elMgBest) elMgBest.innerText = AppState.minigameHighScore || 0;
 
-            // Badges Update & Arena Logic (With "Had Before" History indicator ⭐)
+            // Update Early 24h Body Milestones
+            EARLY_MILESTONES.forEach((em, i) => {
+                const chip = document.getElementById(`early-chip-${i}`);
+                const prog = document.getElementById(`early-prog-${i}`);
+                const timeLbl = document.getElementById(`early-time-${i}`);
+                if (!chip) return;
+                const unlocked = smokeFreeSecs >= em.reqSecs;
+                const pct = Math.min(100, (smokeFreeSecs / em.reqSecs) * 100);
+                if (prog) prog.style.width = `${pct}%`;
+                if (unlocked) {
+                    if (!chip.classList.contains('unlocked')) {
+                        chip.classList.add('unlocked');
+                        if (!silentBadges) {
+                            playSound('heal');
+                            showFloatingText(`${em.icon} ${em.name.toUpperCase()}!`, '#10b981');
+                        }
+                    }
+                    if (timeLbl) {
+                        timeLbl.innerText = '✓ OK';
+                        timeLbl.className = 'font-pixel text-[4px] text-emerald-300';
+                    }
+                } else {
+                    chip.classList.remove('unlocked');
+                    if (timeLbl) {
+                        timeLbl.innerText = formatTimeLeft(em.reqSecs - smokeFreeSecs);
+                        timeLbl.className = 'font-pixel text-[4px] text-purple-300';
+                    }
+                }
+            });
+
+            // Badges Update & Arena Logic
             let unlockedCount = 0;
             BADGES.forEach((b, i) => {
                 const el = document.getElementById(`badge-box-${i}`);
@@ -1646,7 +2282,6 @@
 
                     if (isCurrentlyActive) unlockedCount++;
                     
-                    // Star symbol indicates if this badge was ever earned in the past
                     if (starEl) {
                         if (hadInPast) {
                             starEl.classList.remove('invisible');
@@ -1700,10 +2335,306 @@
                 if (!AppState.championSeen) {
                     showChampionModal(gespart, AppState.cigsPerDay * 365);
                     AppState.championSeen = true;
-                    saveState();
+                    forceSave = true;
                 }
             } else if (btnChamp) {
                 btnChamp.classList.add('hidden-app');
+            }
+
+            if (forceSave || Math.random() < 0.05) saveState();
+        }
+
+        // ================= ACTIVE COMBAT, QUESTS, GOAL & TRIGGERS =================
+        function resistCraving() {
+            const now = Date.now();
+            if (now - lastResistClickTs < 4000) {
+                showFloatingText('SHURIKEN LÄDT...', '#93c5fd');
+                return;
+            }
+            lastResistClickTs = now;
+            if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+
+            const btn = document.getElementById('btn-resist');
+            if (btn) {
+                btn.classList.add('opacity-80');
+                setTimeout(() => btn.classList.remove('opacity-80'), 4000);
+            }
+
+            playAttackAnimation(() => {
+                const sprite = document.getElementById('smogmon-svg');
+                if (sprite) {
+                    sprite.classList.add('anim-smog-hit');
+                    setTimeout(() => sprite.classList.remove('anim-smog-hit'), 500);
+                }
+                showFloatingText('SCHMACHT BESIEGT! +15 XP', '#00f0ff');
+            }, false);
+
+            AppState.cravingsResisted++;
+            AppState.cravingLog.push(now);
+            if (AppState.cravingLog.length > 500) AppState.cravingLog = AppState.cravingLog.slice(-500);
+            AppState.xp += 15;
+            AppState.hp = Math.min(100, AppState.hp + 10);
+            AppState.bossDamageBonus += 8;
+
+            saveState();
+            updateDashboard(true, false);
+            renderDailyQuests();
+        }
+
+        function getTodayCravingsResisted() {
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            return (AppState.cravingLog || []).filter(ts => ts >= startOfToday).length;
+        }
+
+        function renderDailyQuests() {
+            syncDailyReset();
+            const container = document.getElementById('quests-container');
+            if (!container) return;
+
+            const claimed = AppState.dailyQuestsClaimed || {};
+            const todayResists = getTodayCravingsResisted();
+            const todayBreathe = AppState.breatheCyclesToday || 0;
+            const todayMg = AppState.minigamePlayedToday || 0;
+
+            const quests = [
+                {
+                    id: 'checkin',
+                    icon: '☀️',
+                    title: 'Tages-Check-in',
+                    desc: 'App heute geöffnet & rauchfrei-Fokus aktiviert',
+                    cur: 1,
+                    req: 1,
+                    xp: 20,
+                    btnLabel: 'CHECK-IN'
+                },
+                {
+                    id: 'resist',
+                    icon: '⚔️',
+                    title: 'Schmacht-Jäger',
+                    desc: '2× auf „Schmacht besiegt“ drücken',
+                    cur: Math.min(2, todayResists),
+                    req: 2,
+                    xp: 35,
+                    btnLabel: 'ABHOLEN'
+                },
+                {
+                    id: 'breathe',
+                    icon: '💧',
+                    title: 'Hydro-Fokus',
+                    desc: '1× 4-7-8 Atemzyklus abschließen',
+                    cur: Math.min(1, todayBreathe),
+                    req: 1,
+                    xp: 30,
+                    btnLabel: 'ABHOLEN'
+                },
+                {
+                    id: 'minigame',
+                    icon: '🎮',
+                    title: 'Ninja-Reflex',
+                    desc: '1× Shuriken-Abwehr Minispiel spielen',
+                    cur: Math.min(1, todayMg),
+                    req: 1,
+                    xp: 40,
+                    btnLabel: 'ABHOLEN'
+                }
+            ];
+
+            let doneCount = 0;
+            container.innerHTML = '';
+
+            quests.forEach(q => {
+                const isClaimed = !!claimed[q.id];
+                const isReady = !isClaimed && q.cur >= q.req;
+                if (isClaimed) doneCount++;
+
+                const cardClass = isClaimed ? 'quest-card claimed' : (isReady ? 'quest-card ready' : 'quest-card');
+                const actionHtml = isClaimed
+                    ? `<span class="font-pixel text-[5px] text-emerald-400 px-2 py-1">✓ ERLEDIGT</span>`
+                    : (isReady
+                        ? `<button onclick="claimDailyQuest('${q.id}', ${q.xp})" class="bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[5px] font-bold px-2.5 py-1.5 rounded border-b-2 border-cyan-700 active:scale-95 cursor-pointer animate-pulse">${q.btnLabel} +${q.xp}</button>`
+                        : `<span class="font-pixel text-[5px] text-purple-300 bg-[#1f0b3d] border border-purple-700 px-2 py-1 rounded">${q.cur}/${q.req} • +${q.xp}XP</span>`
+                    );
+
+                container.innerHTML += `
+                    <div class="${cardClass} rounded p-2 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-base flex-shrink-0">${q.icon}</span>
+                            <div class="min-w-0">
+                                <div class="font-pixel text-[6px] text-white truncate">${q.title}</div>
+                                <div class="font-pixel text-[4.5px] text-purple-300 mt-0.5 leading-snug">${q.desc}</div>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0">${actionHtml}</div>
+                    </div>
+                `;
+            });
+
+            const pill = document.getElementById('quest-summary-pill');
+            if (pill) pill.innerText = `${doneCount}/4 FERTIG`;
+
+            const bonusBox = document.getElementById('quest-bonus-box');
+            const bonusBtn = document.getElementById('btn-claim-daily-bonus');
+            if (bonusBox) {
+                if (doneCount === 4 && !claimed.bonus) {
+                    bonusBox.classList.remove('hidden-app');
+                    if (bonusBtn) bonusBtn.disabled = false;
+                } else {
+                    bonusBox.classList.add('hidden-app');
+                }
+            }
+        }
+
+        function claimDailyQuest(questId, xpReward) {
+            syncDailyReset();
+            if (AppState.dailyQuestsClaimed[questId]) return;
+
+            AppState.dailyQuestsClaimed[questId] = true;
+            AppState.xp += xpReward;
+            AppState.hp = Math.min(100, AppState.hp + 10);
+
+            if (questId === 'checkin') {
+                const today = getLocalDateKey();
+                const yest = new Date();
+                yest.setDate(yest.getDate() - 1);
+                const yestKey = getLocalDateKey(yest);
+                if (AppState.dailyCheckInDate === yestKey) {
+                    AppState.dailyCheckInStreak = (AppState.dailyCheckInStreak || 0) + 1;
+                } else if (AppState.dailyCheckInDate !== today) {
+                    AppState.dailyCheckInStreak = 1;
+                }
+                AppState.dailyCheckInDate = today;
+                AppState.bossDamageBonus += 6;
+                playAttackAnimation(() => {
+                    showFloatingText(`CHECK-IN! +${xpReward} XP`, '#10b981');
+                }, false);
+            } else {
+                playSound('level');
+                showFloatingText(`MISSION! +${xpReward} XP`, '#00f0ff');
+            }
+
+            saveState();
+            updateDashboard(true, false);
+            renderDailyQuests();
+        }
+
+        function claimDailyBonus() {
+            syncDailyReset();
+            if (AppState.dailyQuestsClaimed.bonus) return;
+            AppState.dailyQuestsClaimed.bonus = true;
+            AppState.xp += 75;
+            AppState.hp = 100;
+            AppState.bossDamageBonus += 15;
+            playAttackAnimation(() => {
+                playSound('fanfare');
+                showFloatingText('TAGES-MEISTER! +75 XP', '#facc15');
+            }, true);
+            saveState();
+            updateDashboard(true, false);
+            renderDailyQuests();
+        }
+
+        // ================= SAVINGS GOAL MODAL =================
+        function openGoalModal() {
+            playSound('click');
+            const goal = AppState.savingsGoal || { name: 'Neue Sneaker', target: 120 };
+            document.getElementById('goal-input-name').value = goal.name;
+            document.getElementById('goal-input-target').value = goal.target;
+            document.getElementById('goal-modal').classList.remove('hidden-app');
+        }
+
+        function closeGoalModal() {
+            playSound('click');
+            document.getElementById('goal-modal').classList.add('hidden-app');
+        }
+
+        function applyGoalPreset(name, target) {
+            playSound('click');
+            document.getElementById('goal-input-name').value = name;
+            document.getElementById('goal-input-target').value = target;
+        }
+
+        function saveGoal() {
+            const name = (document.getElementById('goal-input-name').value || '').trim() || 'Mein Sparziel';
+            const target = Math.max(5, parseFloat(document.getElementById('goal-input-target').value) || 100);
+            AppState.savingsGoal = { name, target };
+            saveState();
+            updateDashboard(true, true);
+            closeGoalModal();
+            showFloatingText('SPARZIEL GESETZT!', '#10b981');
+        }
+
+        // ================= TRIGGER LOGGING & ANALYTICS =================
+        function tagLastSmoke(triggerId) {
+            playSound('click');
+            const lastTs = AppState.smokeLogs.length > 0 ? AppState.smokeLogs[AppState.smokeLogs.length - 1] : Date.now();
+            if (!Array.isArray(AppState.triggerLogs)) AppState.triggerLogs = [];
+            // Replace if already tagged for same timestamp
+            AppState.triggerLogs = AppState.triggerLogs.filter(t => t.ts !== lastTs);
+            AppState.triggerLogs.push({ ts: lastTs, reason: triggerId });
+            if (AppState.triggerLogs.length > 500) AppState.triggerLogs = AppState.triggerLogs.slice(-500);
+            saveState();
+            renderTriggerAnalytics();
+
+            const lbl = document.getElementById('trigger-toast-label');
+            const trObj = TRIGGERS.find(t => t.id === triggerId);
+            if (lbl && trObj) {
+                lbl.innerText = `✓ GEMERKT: ${trObj.icon} ${trObj.label.toUpperCase()} (SIEHE POKé-DEX)`;
+                lbl.classList.remove('text-purple-300');
+                lbl.classList.add('text-emerald-300');
+            }
+            clearTimeout(undoTimeout);
+            undoTimeout = setTimeout(() => {
+                const toast = document.getElementById('undo-toast');
+                if (toast) toast.classList.add('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+            }, 1400);
+        }
+
+        function renderTriggerAnalytics() {
+            const container = document.getElementById('trigger-bars-container');
+            const totalLbl = document.getElementById('trigger-total-label');
+            const tipBox = document.getElementById('trigger-tip-box');
+            const tipText = document.getElementById('trigger-tip-text');
+            if (!container) return;
+
+            const logs = Array.isArray(AppState.triggerLogs) ? AppState.triggerLogs : [];
+            if (totalLbl) totalLbl.innerText = `${logs.length} TAGS`;
+
+            if (logs.length === 0) {
+                container.innerHTML = `<p class="font-pixel text-[5px] text-purple-300/80 leading-[1.8] bg-[#0b0318] p-2 rounded border border-purple-900/50">Noch keine Auslöser getaggt. Wenn du mal eine Zigarette loggst, tippe einfach 1× den Grund an – hier erkennst du dann sofort deine Fallen.</p>`;
+                if (tipBox) tipBox.classList.add('hidden-app');
+                return;
+            }
+
+            const counts = {};
+            logs.forEach(item => {
+                counts[item.reason] = (counts[item.reason] || 0) + 1;
+            });
+
+            const sorted = Object.entries(counts)
+                .map(([id, count]) => ({ ...TRIGGERS.find(t => t.id === id) || { id, label: id, icon: '•', tip: '' }, count }))
+                .sort((a, b) => b.count - a.count);
+
+            container.innerHTML = '';
+            sorted.slice(0, 4).forEach((item, idx) => {
+                const pct = Math.round((item.count / logs.length) * 100);
+                const barColor = idx === 0 ? 'bg-red-400' : 'bg-purple-400';
+                container.innerHTML += `
+                    <div class="bg-[#0b0318] border border-purple-900/60 p-1.5 rounded">
+                        <div class="flex justify-between font-pixel text-[5px] mb-1">
+                            <span class="text-white">${item.icon} ${item.label.toUpperCase()}</span>
+                            <span class="text-cyan-300">${pct}% (${item.count}×)</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#1f0b3d] rounded overflow-hidden">
+                            <div class="h-full ${barColor}" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (sorted[0] && sorted[0].tip && tipBox && tipText) {
+                tipBox.classList.remove('hidden-app');
+                tipText.innerText = sorted[0].tip;
             }
         }
 
@@ -1732,34 +2663,47 @@
             
             AppState.smokeLogs.push(Date.now());
             AppState.hp = Math.max(0, AppState.hp - 20); 
-            AppState.lastKnownSmokeFreeSecs = 0; 
+            AppState.lastKnownSmokeFreeSecs = 0;
+            AppState.bossDamageBonus = 0;
+            AppState.bossStageWave = 1;
+            AppState.lastBossStage = 0;
             
             saveState();
-            updateDashboard(true);
+            updateDashboard(true, true);
             renderChart(chartMode);
             
+            const lbl = document.getElementById('trigger-toast-label');
+            if (lbl) {
+                lbl.innerText = 'WAS WAR DER AUSLÖSER? (1-TAP OPTIONAL)';
+                lbl.classList.remove('text-emerald-300');
+                lbl.classList.add('text-purple-300');
+            }
             const toast = document.getElementById('undo-toast');
             if (toast) {
-                toast.classList.remove('-translate-y-40', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
                 clearTimeout(undoTimeout);
                 undoTimeout = setTimeout(() => {
-                    toast.classList.add('-translate-y-40', 'opacity-0', 'pointer-events-none');
-                }, 5000);
+                    toast.classList.add('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+                }, 10000);
             }
         }
 
         function undoSmoke() {
             playSound('heal');
             if (AppState.smokeLogs.length > 0) {
-                AppState.smokeLogs.pop();
+                const removedTs = AppState.smokeLogs.pop();
+                if (Array.isArray(AppState.triggerLogs)) {
+                    AppState.triggerLogs = AppState.triggerLogs.filter(t => t.ts !== removedTs);
+                }
                 AppState.hp = Math.min(100, AppState.hp + 20); 
                 saveState();
                 updateDashboard(true, true);
                 renderChart(chartMode);
+                renderTriggerAnalytics();
                 showFloatingText('HEILUNG!', '#10b981');
             }
             const toast = document.getElementById('undo-toast');
-            if (toast) toast.classList.add('-translate-y-40', 'opacity-0', 'pointer-events-none');
+            if (toast) toast.classList.add('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
             clearTimeout(undoTimeout);
         }
 
@@ -2022,11 +2966,12 @@
                 stopBreatheAudio();
                 document.getElementById('breathe-sec').innerText = "START";
                 document.getElementById('breathe-text').innerText = "TIPPEN";
-                document.getElementById('breathe-desc').innerText = "Tippe auf das Shuriken bei Rauchdrang.";
+                document.getElementById('breathe-desc').innerText = "1 kompletter 4-7-8 Zyklus feuert eine Hydro-Pumpe (+30 XP)!";
                 setBreathePhase('off');
                 return;
             }
             isBreathing = true;
+            breatheSessionCycles = 0;
             breathePhase = 1;
             breatheSec = 4;
             phaseDuration = 4000;
@@ -2053,6 +2998,7 @@
                         phaseStartTime = performance.now();
                         setBreathePhase('exhale'); 
                     } else if(breathePhase === 3) { 
+                        onBreatheCycleComplete();
                         breathePhase = 1; 
                         breatheSec = 4; 
                         phaseDuration = 4000;
@@ -2085,6 +3031,11 @@
                 circle.style.boxShadow = '0 0 25px rgba(6, 182, 212, 0.5)';
                 if(outer) outer.style.transform = 'scale(1) rotate(0deg)';
                 if(inner) inner.style.transform = 'scale(1) rotate(45deg)';
+                const pill = document.getElementById('breathe-combo-pill');
+                if (pill) {
+                    pill.innerText = '1 ZYKLUS = +30 XP';
+                    pill.classList.remove('border-emerald-400', 'text-emerald-300');
+                }
             } else if(phase === 'inhale') {
                 // Einatmen (4s): Klares Tiefblau/Cyan – Farbe schaltet zügig in 0.5s um, Skalierung läuft 4s
                 playSound('breathe_long_in');
@@ -2123,6 +3074,518 @@
 
         function updateBreatheUI() {
             document.getElementById('breathe-sec').innerText = breatheSec;
+        }
+
+
+        function onBreatheCycleComplete() {
+            breatheSessionCycles++;
+            AppState.breatheCyclesTotal = (AppState.breatheCyclesTotal || 0) + 1;
+            AppState.breatheCyclesToday = (AppState.breatheCyclesToday || 0) + 1;
+            AppState.cravingsResisted++;
+            AppState.cravingLog.push(Date.now());
+            AppState.xp += 30;
+            AppState.hp = Math.min(100, AppState.hp + 15);
+            AppState.bossDamageBonus += 15;
+            saveState();
+
+            const pill = document.getElementById('breathe-combo-pill');
+            if (pill) {
+                pill.innerText = `⚡ ZYKLUS #${breatheSessionCycles} (+30 XP!)`;
+                pill.classList.add('border-emerald-400', 'text-emerald-300');
+            }
+
+            playAttackAnimation(() => {
+                const sprite = document.getElementById('smogmon-svg');
+                if (sprite) {
+                    sprite.classList.add('anim-smog-hit');
+                    setTimeout(() => sprite.classList.remove('anim-smog-hit'), 500);
+                }
+                showFloatingText('HYDRO-PUMPE! +30 XP', '#00f0ff');
+            }, true);
+
+            updateDashboard(true, false);
+            renderDailyQuests();
+        }
+
+        // ================= SHURIKEN-ABWEHR CRAVING MINIGAME =================
+        const MG = {
+            active: false,
+            rafId: null,
+            durationSec: 60,
+            timeLeft: 60,
+            score: 0,
+            combo: 1,
+            maxCombo: 1,
+            shields: 3,
+            kills: 0,
+            lastTime: 0,
+            spawnTimer: 0,
+            enemies: [],
+            shurikens: [],
+            particles: [],
+            floaters: [],
+            canvas: null,
+            ctx: null,
+            w: 320,
+            h: 480
+        };
+
+        function openMinigame(durationSec) {
+            playSound('click');
+            if (isBreathing) toggleBreathe();
+            const modal = document.getElementById('minigame-modal');
+            const resOverlay = document.getElementById('mg-result-overlay');
+            const hint = document.getElementById('mg-hint');
+            if (!modal) return;
+            if (resOverlay) resOverlay.classList.add('hidden-app');
+            if (hint) hint.style.opacity = '1';
+            modal.classList.remove('hidden-app');
+
+            MG.canvas = document.getElementById('mg-canvas');
+            MG.ctx = MG.canvas.getContext('2d');
+            resizeMinigameCanvas();
+
+            MG.active = true;
+            MG.durationSec = durationSec;
+            MG.timeLeft = durationSec;
+            MG.score = 0;
+            MG.combo = 1;
+            MG.maxCombo = 1;
+            MG.shields = 3;
+            MG.kills = 0;
+            MG.enemies = [];
+            MG.shurikens = [];
+            MG.particles = [];
+            MG.floaters = [];
+            MG.spawnTimer = 0.4;
+            MG.lastTime = performance.now();
+            pendingMinigameReward = null;
+
+            updateMinigameHUD();
+            MG.canvas.onpointerdown = handleMinigamePointer;
+            setTimeout(() => { if (hint) hint.style.opacity = '0'; }, 3200);
+
+            if (MG.rafId) cancelAnimationFrame(MG.rafId);
+            MG.rafId = requestAnimationFrame(minigameLoop);
+        }
+
+        function resizeMinigameCanvas() {
+            const stage = document.getElementById('mg-stage');
+            if (!stage || !MG.canvas) return;
+            const rect = stage.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            MG.w = Math.max(240, rect.width);
+            MG.h = Math.max(300, rect.height);
+            MG.canvas.width = Math.floor(MG.w * dpr);
+            MG.canvas.height = Math.floor(MG.h * dpr);
+            MG.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', () => {
+            if (MG.active) resizeMinigameCanvas();
+        });
+
+        function handleMinigamePointer(e) {
+            if (!MG.active) return;
+            e.preventDefault();
+            const rect = MG.canvas.getBoundingClientRect();
+            const tx = e.clientX - rect.left;
+            const ty = e.clientY - rect.top;
+
+            const startX = MG.w / 2;
+            const startY = MG.h - 36;
+            const dx = tx - startX;
+            const dy = ty - startY;
+            const dist = Math.hypot(dx, dy) || 1;
+            const speed = 780;
+
+            MG.shurikens.push({
+                x: startX,
+                y: startY,
+                vx: (dx / dist) * speed,
+                vy: (dy / dist) * speed,
+                rot: 0,
+                life: 1.2
+            });
+            playSound('click');
+
+            // Immediate snappy tap-hit assist for great mobile responsiveness
+            for (let i = MG.enemies.length - 1; i >= 0; i--) {
+                const en = MG.enemies[i];
+                if (Math.hypot(en.x - tx, en.y - ty) <= en.r + 22) {
+                    damageMinigameEnemy(i, en.x, en.y);
+                    break;
+                }
+            }
+        }
+
+        function spawnMinigameParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 60 + Math.random() * 160;
+                MG.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    r: 2 + Math.random() * 3.5,
+                    color,
+                    life: 0.45 + Math.random() * 0.25,
+                    maxLife: 0.7
+                });
+            }
+        }
+
+        function damageMinigameEnemy(idx, hx, hy) {
+            const en = MG.enemies[idx];
+            if (!en) return;
+            en.hp--;
+            if (en.type === 'orb') {
+                // Healing water orb!
+                MG.shields = Math.min(3, MG.shields + 1);
+                const pts = 35 * MG.combo;
+                MG.score += pts;
+                MG.kills++;
+                spawnMinigameParticles(hx, hy, '#00f0ff', 14);
+                MG.floaters.push({ x: hx, y: hy, text: `+1 🛡️ +${pts}`, color: '#38bdf8', life: 0.9 });
+                playSound('heal');
+                MG.enemies.splice(idx, 1);
+                updateMinigameHUD();
+                return;
+            }
+            if (en.hp <= 0) {
+                const basePts = en.type === 'tank' ? 50 : (en.type === 'fast' ? 20 : 10);
+                const pts = basePts * MG.combo;
+                MG.score += pts;
+                MG.kills++;
+                MG.combo = Math.min(8, MG.combo + 1);
+                if (MG.combo > MG.maxCombo) MG.maxCombo = MG.combo;
+                spawnMinigameParticles(hx, hy, en.color, en.type === 'tank' ? 18 : 11);
+                MG.floaters.push({ x: hx, y: hy, text: `+${pts}`, color: MG.combo >= 4 ? '#facc15' : '#00f0ff', life: 0.75 });
+                playSound('shuriken_hit');
+                MG.enemies.splice(idx, 1);
+            } else {
+                spawnMinigameParticles(hx, hy, '#ffffff', 6);
+                MG.floaters.push({ x: hx, y: hy, text: 'HIT!', color: '#f87171', life: 0.45 });
+            }
+            updateMinigameHUD();
+        }
+
+        function spawnMinigameEnemy() {
+            const roll = Math.random();
+            let type = 'smog', r = 24, hp = 1, speed = 78 + Math.random() * 35, color = '#9333ea';
+            const difficultyRamp = 1 + ((MG.durationSec - MG.timeLeft) / MG.durationSec) * 0.55;
+
+            if (roll < 0.11) {
+                type = 'orb'; r = 20; hp = 1; speed = 95; color = '#00f0ff';
+            } else if (roll < 0.25) {
+                type = 'tank'; r = 34; hp = 3; speed = 52 * difficultyRamp; color = '#dc2626';
+            } else if (roll < 0.52) {
+                type = 'fast'; r = 20; hp = 1; speed = 120 * difficultyRamp; color = '#10b981';
+            } else {
+                speed *= difficultyRamp;
+            }
+
+            const margin = r + 14;
+            MG.enemies.push({
+                type, r, hp, maxHp: hp, speed, color,
+                x: margin + Math.random() * Math.max(20, MG.w - margin * 2),
+                y: -r - 10,
+                wobblePhase: Math.random() * Math.PI * 2,
+                wobbleAmp: type === 'fast' ? 35 : 14
+            });
+        }
+
+        function updateMinigameHUD() {
+            const mins = Math.floor(Math.max(0, MG.timeLeft) / 60);
+            const secs = Math.floor(Math.max(0, MG.timeLeft) % 60);
+            const tEl = document.getElementById('mg-timer');
+            const sEl = document.getElementById('mg-score');
+            const cEl = document.getElementById('mg-combo');
+            const shEl = document.getElementById('mg-shields');
+            if (tEl) tEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (sEl) sEl.innerText = MG.score;
+            if (cEl) cEl.innerText = `COMBO x${MG.combo}`;
+            if (shEl) shEl.innerText = '🛡️'.repeat(Math.max(0, MG.shields)) + '🖤'.repeat(Math.max(0, 3 - MG.shields));
+        }
+
+        function minigameLoop(now) {
+            if (!MG.active) return;
+            const dt = Math.min(0.05, (now - MG.lastTime) / 1000);
+            MG.lastTime = now;
+
+            MG.timeLeft -= dt;
+            if (MG.timeLeft <= 0) {
+                MG.timeLeft = 0;
+                endMinigame(true);
+                return;
+            }
+
+            // Spawn enemies
+            MG.spawnTimer -= dt;
+            if (MG.spawnTimer <= 0) {
+                spawnMinigameEnemy();
+                const progress = (MG.durationSec - MG.timeLeft) / MG.durationSec;
+                MG.spawnTimer = Math.max(0.45, 1.05 - progress * 0.45);
+            }
+
+            // Update Shurikens
+            for (let i = MG.shurikens.length - 1; i >= 0; i--) {
+                const s = MG.shurikens[i];
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                s.rot += 18 * dt;
+                s.life -= dt;
+                let hit = false;
+                for (let j = MG.enemies.length - 1; j >= 0; j--) {
+                    const en = MG.enemies[j];
+                    if (Math.hypot(en.x - s.x, en.y - s.y) <= en.r + 16) {
+                        damageMinigameEnemy(j, s.x, s.y);
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit || s.life <= 0 || s.x < -30 || s.x > MG.w + 30 || s.y < -30 || s.y > MG.h + 30) {
+                    MG.shurikens.splice(i, 1);
+                }
+            }
+
+            // Update Enemies
+            const barrierY = MG.h - 56;
+            for (let i = MG.enemies.length - 1; i >= 0; i--) {
+                const en = MG.enemies[i];
+                en.y += en.speed * dt;
+                en.wobblePhase += 2.5 * dt;
+                en.x += Math.sin(en.wobblePhase) * en.wobbleAmp * dt;
+                en.x = Math.max(en.r + 6, Math.min(MG.w - en.r - 6, en.x));
+
+                if (en.y + en.r >= barrierY) {
+                    if (en.type !== 'orb') {
+                        MG.shields = Math.max(0, MG.shields - 1);
+                        MG.combo = 1;
+                        spawnMinigameParticles(en.x, barrierY, '#ef4444', 12);
+                        playSound('damage');
+                        if (navigator.vibrate) navigator.vibrate(70);
+                        MG.enemies.splice(i, 1);
+                        updateMinigameHUD();
+                        if (MG.shields <= 0) {
+                            endMinigame(false);
+                            return;
+                        }
+                    } else {
+                        MG.enemies.splice(i, 1);
+                    }
+                }
+            }
+
+            // Update Particles & Floaters
+            for (let i = MG.particles.length - 1; i >= 0; i--) {
+                const p = MG.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) MG.particles.splice(i, 1);
+            }
+            for (let i = MG.floaters.length - 1; i >= 0; i--) {
+                const f = MG.floaters[i];
+                f.y -= 42 * dt;
+                f.life -= dt;
+                if (f.life <= 0) MG.floaters.splice(i, 1);
+            }
+
+            // Render Frame
+            drawMinigameFrame(barrierY);
+            updateMinigameHUD();
+            MG.rafId = requestAnimationFrame(minigameLoop);
+        }
+
+        function drawMinigameFrame(barrierY) {
+            const ctx = MG.ctx;
+            ctx.clearRect(0, 0, MG.w, MG.h);
+
+            // Retro Neon Grid Background
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)';
+            ctx.lineWidth = 1;
+            const step = 32;
+            for (let x = 0; x < MG.w; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MG.h); ctx.stroke();
+            }
+            for (let y = 0; y < MG.h; y += step) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MG.w, y); ctx.stroke();
+            }
+
+            // Defense Barrier Line
+            ctx.strokeStyle = MG.shields === 1 ? '#ef4444' : '#00f0ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, barrierY);
+            ctx.lineTo(MG.w, barrierY);
+            ctx.stroke();
+
+            // Player Shuriken Launcher Emblem at Bottom Center
+            const px = MG.w / 2, py = MG.h - 28;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            // Draw Enemies
+            MG.enemies.forEach(en => {
+                ctx.save();
+                ctx.translate(en.x, en.y);
+                if (en.type === 'orb') {
+                    ctx.fillStyle = 'rgba(0, 240, 255, 0.28)';
+                    ctx.beginPath(); ctx.arc(0, 0, en.r + 5, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.beginPath(); ctx.arc(0, 0, en.r * 0.75, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('💧', 0, 1);
+                } else {
+                    // Smog cloud puffs
+                    ctx.fillStyle = en.color;
+                    ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(-en.r * 0.6, -en.r * 0.3, en.r * 0.55, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(en.r * 0.6, -en.r * 0.2, en.r * 0.5, 0, Math.PI * 2); ctx.fill();
+                    // Angry glowing eyes
+                    ctx.fillStyle = en.type === 'tank' ? '#facc15' : '#38bdf8';
+                    ctx.fillRect(-en.r * 0.42, -4, en.r * 0.3, 5);
+                    ctx.fillRect(en.r * 0.12, -4, en.r * 0.3, 5);
+                    // Mini HP bar for tank
+                    if (en.maxHp > 1) {
+                        ctx.fillStyle = '#111';
+                        ctx.fillRect(-en.r, -en.r - 10, en.r * 2, 5);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(-en.r, -en.r - 10, (en.r * 2) * (en.hp / en.maxHp), 5);
+                    }
+                }
+                ctx.restore();
+            });
+
+            // Draw Shurikens
+            MG.shurikens.forEach(s => {
+                ctx.save();
+                ctx.translate(s.x, s.y);
+                ctx.rotate(s.rot);
+                ctx.fillStyle = '#00f0ff';
+                for (let b = 0; b < 4; b++) {
+                    ctx.rotate(Math.PI / 2);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -14);
+                    ctx.lineTo(4, -3);
+                    ctx.lineTo(0, 0);
+                    ctx.lineTo(-4, -3);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+
+            // Draw Particles
+            MG.particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // Draw Floating Scores
+            ctx.font = 'bold 10px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            MG.floaters.forEach(f => {
+                ctx.globalAlpha = Math.max(0, f.life);
+                ctx.fillStyle = f.color;
+                ctx.fillText(f.text, f.x, f.y);
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function endMinigame(survivedFull) {
+            MG.active = false;
+            if (MG.rafId) cancelAnimationFrame(MG.rafId);
+
+            const isLong = MG.durationSec >= 180;
+            const xpEarned = survivedFull ? (isLong ? 90 : 45) : Math.max(15, Math.min(35, Math.floor(MG.kills * 2)));
+            const bossDmg = survivedFull ? (isLong ? 40 : 25) : 12;
+
+            let isNewRecord = false;
+            if (MG.score > (AppState.minigameHighScore || 0)) {
+                AppState.minigameHighScore = MG.score;
+                isNewRecord = true;
+            }
+            AppState.minigamePlayedToday = (AppState.minigamePlayedToday || 0) + 1;
+            AppState.cravingsResisted++;
+            AppState.cravingLog.push(Date.now());
+            saveState();
+
+            pendingMinigameReward = { xpEarned, bossDmg, survivedFull };
+
+            document.getElementById('mg-result-icon').innerText = survivedFull ? '🏆' : '⚔️';
+            document.getElementById('mg-result-title').innerText = survivedFull ? 'SCHMACHT ABGEWEHRT!' : 'STARK GEKÄMPFT!';
+            document.getElementById('mg-result-sub').innerText = survivedFull
+                ? `Du hast ${MG.kills} Smog-Wolken zerschlagen (Max Combo x${MG.maxCombo}). Der akute Drang ist vorbei!`
+                : `Du hast ${MG.kills} Smog-Wolken abgewehrt und den Kopf frei bekommen. Jede Sekunde zählt!`;
+            document.getElementById('mg-res-score').innerText = MG.score;
+            document.getElementById('mg-res-reward').innerText = `+${xpEarned} XP`;
+
+            const recEl = document.getElementById('mg-new-record');
+            if (recEl) {
+                if (isNewRecord && MG.score > 0) recEl.classList.remove('hidden-app');
+                else recEl.classList.add('hidden-app');
+            }
+
+            playSound(survivedFull ? 'fanfare' : 'level');
+            document.getElementById('mg-result-overlay').classList.remove('hidden-app');
+        }
+
+        function finishMinigameAndAttack() {
+            const reward = pendingMinigameReward;
+            pendingMinigameReward = null;
+            closeMinigame(false);
+            if (!reward) return;
+
+            AppState.xp += reward.xpEarned;
+            AppState.hp = Math.min(100, AppState.hp + 20);
+            AppState.bossDamageBonus += reward.bossDmg;
+            saveState();
+
+            setTimeout(() => {
+                playAttackAnimation(() => {
+                    const sprite = document.getElementById('smogmon-svg');
+                    if (sprite) {
+                        sprite.classList.add('anim-smog-hit');
+                        setTimeout(() => sprite.classList.remove('anim-smog-hit'), 500);
+                    }
+                    showFloatingText(`SHURIKEN-STURM! -${reward.bossDmg}%`, '#00f0ff');
+                }, true);
+                updateDashboard(true, false);
+                renderDailyQuests();
+            }, 180);
+        }
+
+        function closeMinigame(aborted) {
+            MG.active = false;
+            if (MG.rafId) cancelAnimationFrame(MG.rafId);
+            if (aborted && MG.kills >= 5 && !pendingMinigameReward) {
+                // Still reward partial distraction positively!
+                AppState.xp += 15;
+                AppState.minigamePlayedToday = (AppState.minigamePlayedToday || 0) + 1;
+                if (MG.score > (AppState.minigameHighScore || 0)) AppState.minigameHighScore = MG.score;
+                saveState();
+                updateDashboard(true, false);
+                renderDailyQuests();
+            }
+            const modal = document.getElementById('minigame-modal');
+            if (modal) modal.classList.add('hidden-app');
         }
 
         </script>
