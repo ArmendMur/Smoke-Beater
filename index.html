@@ -18,7 +18,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -35,14 +35,14 @@
         
         body {
             background-color: var(--magi-bg);
-            font-family: 'VT323', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
             user-select: none;
             color: #e5e7eb;
         }
         
-        .font-pixel { font-family: 'Press Start 2P', cursive; }
+        .font-pixel { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 700; letter-spacing: 0.01em; }
         .pt-safe { padding-top: env(safe-area-inset-top, 20px); }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
         .top-safe { top: env(safe-area-inset-top, 20px); }
@@ -430,22 +430,22 @@
         
         <header class="flex justify-between items-center px-1 gap-2">
             <div class="flex flex-col min-w-0">
-                <span class="font-pixel text-[6px] text-cyan-400 mb-0.5">RAUCHFREI SEIT:</span>
-                <span id="live-timer" class="font-pixel text-[10px] text-cyan-200 tracking-wider">0T 00H 00M 00S</span>
+                <span class="font-pixel text-[12px] text-cyan-400 mb-0.5">RAUCHFREI SEIT:</span>
+                <span id="live-timer" class="font-pixel tabular-nums text-[16px] text-cyan-200 tracking-wider">0T 00H 00M 00S</span>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
                 <div id="header-streak-pill" class="bg-[#1f0b3d] border-2 border-amber-400/70 px-2 py-1.5 rounded flex items-center gap-1" title="Tägliche Check-in Serie">
-                    <span class="text-[10px] leading-none">🔥</span>
-                    <span id="header-streak-val" class="font-pixel text-[7px] text-amber-300">0T</span>
+                    <span class="text-[16px] leading-none">🔥</span>
+                    <span id="header-streak-val" class="font-pixel text-[13px] text-amber-300">0T</span>
                 </div>
                 <button onclick="toggleSettings(); playSound('click');" class="gba-dialog !border-2 p-2 !bg-[#1f0b3d] hover:!bg-[#3b1270] shadow-none cursor-pointer">
-                    <span class="font-pixel text-[8px] text-cyan-300">OPT</span>
+                    <span class="font-pixel text-[14px] text-cyan-300">OPT</span>
                 </button>
             </div>
         </header>
 
         <!-- BATTLE SCREEN (4-LAYER PERSPECTIVE) -->
-        <div class="gba-dialog relative w-full h-[288px] max-w-[600px] mx-auto overflow-hidden mb-1" id="battle-screen">
+        <div class="gba-dialog relative w-full h-[300px] max-w-[600px] mx-auto overflow-hidden mb-1" id="battle-screen">
             
             <!-- SCENE LAYERS -->
             <div class="absolute inset-0 z-0 pointer-events-none">
@@ -458,14 +458,14 @@
             </div>
 
             <!-- UI: Enemy HP (Top Left - Staged Boss) -->
-            <div class="absolute top-3 left-3 w-[166px] gba-dialog poke-box-enemy p-2 !border-2 shadow-md !bg-[#130628] z-20">
+            <div class="absolute top-3 left-3 w-[178px] gba-dialog poke-box-enemy p-2 !border-2 shadow-md !bg-[#130628] z-20">
                 <div class="flex justify-between items-end mb-0.5 border-b border-[#4c1d95] pb-1 gap-1">
-                    <span id="boss-name" class="font-pixel text-[7px] uppercase font-bold text-white truncate">Smog-Spore</span>
-                    <span id="boss-lvl" class="font-pixel text-[6px] text-purple-300 flex-shrink-0">Lv 3</span>
+                    <span id="boss-name" class="font-pixel text-[13px] uppercase font-bold text-white truncate">Smog-Spore</span>
+                    <span id="boss-lvl" class="font-pixel text-[12px] text-purple-300 flex-shrink-0">Lv 3</span>
                 </div>
                 <div class="flex items-center justify-between gap-1 mb-1">
-                    <span id="boss-stage-tag" class="font-pixel text-[5px] text-cyan-300">ETAPPE 1/10</span>
-                    <span id="smogmon-hp-val" class="font-pixel text-[6px] text-white ml-auto">100.0%</span>
+                    <span id="boss-stage-tag" class="font-pixel text-[10px] text-cyan-300">ETAPPE 1/10</span>
+                    <span id="smogmon-hp-val" class="font-pixel tabular-nums text-[11px] text-white ml-auto">100.0%</span>
                 </div>
                 <div class="flex-1 hp-bar-bg h-2">
                     <div id="smogmon-hp-bar" class="hp-bar-fill hp-high" style="width:100%"></div>
@@ -526,22 +526,22 @@
             </div>
 
             <!-- UI: Player HP + XP + Rank (Bottom Right) -->
-            <div class="absolute bottom-3 right-3 w-[172px] gba-dialog poke-box-player p-2 !border-2 shadow-md !bg-[#130628] z-20" id="player-stats-box">
+            <div class="absolute bottom-3 right-3 w-[186px] gba-dialog poke-box-player p-2 !border-2 shadow-md !bg-[#130628] z-20" id="player-stats-box">
                 <div class="flex justify-between items-end border-b border-[#4c1d95] pb-0.5">
-                    <span class="font-pixel text-[7px] uppercase font-bold text-white">Ash-Quajutsu</span>
-                    <span id="player-lvl" class="font-pixel text-[6px] text-cyan-300">Lv 1</span>
+                    <span class="font-pixel text-[13px] uppercase font-bold text-white">Ash-Quajutsu</span>
+                    <span id="player-lvl" class="font-pixel text-[12px] text-cyan-300">Lv 1</span>
                 </div>
-                <div id="player-rank-sub" class="font-pixel text-[5px] text-purple-300 mt-0.5 mb-1 truncate">Froxy-Schüler</div>
+                <div id="player-rank-sub" class="font-pixel text-[11px] text-purple-300 mt-0.5 mb-1 truncate">Froxy-Schüler</div>
                 <div class="flex items-center justify-between mb-0.5">
-                    <span class="font-pixel text-[5px] text-white font-bold">KP</span>
-                    <span id="player-hp-val" class="font-pixel text-[5px] text-white">100/100</span>
+                    <span class="font-pixel text-[11px] text-white font-bold">KP</span>
+                    <span id="player-hp-val" class="font-pixel tabular-nums text-[10px] text-white">100/100</span>
                 </div>
                 <div class="flex-1 hp-bar-bg h-2 mb-1.5">
                     <div id="player-hp-bar" class="hp-bar-fill hp-high" style="width:100%"></div>
                 </div>
                 <div class="flex items-center justify-between mb-0.5">
-                    <span class="font-pixel text-[5px] text-cyan-300 font-bold">EP</span>
-                    <span id="player-xp-val" class="font-pixel text-[5px] text-cyan-200">0%</span>
+                    <span class="font-pixel text-[11px] text-cyan-300 font-bold">EP</span>
+                    <span id="player-xp-val" class="font-pixel tabular-nums text-[10px] text-cyan-200">0%</span>
                 </div>
                 <div class="flex-1 xp-bar-bg h-1.5">
                     <div id="player-xp-bar" class="xp-bar-fill" style="width:0%"></div>
@@ -556,16 +556,16 @@
         <div class="grid grid-cols-5 gap-2.5">
             <button id="btn-resist" onclick="resistCraving()" class="col-span-3 gba-dialog !border-4 !border-cyan-400 p-2.5 !bg-gradient-to-br !from-[#083344] !to-[#130628] hover:!brightness-110 active:scale-95 transition-all flex flex-col items-center justify-center shadow-[0_4px_20px_rgba(6,182,212,0.45)] cursor-pointer group">
                 <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">⚔️</span>
-                <span id="btn-resist-title" class="font-pixel text-[7px] text-cyan-200 leading-[1.6] text-center font-bold">
+                <span id="btn-resist-title" class="font-pixel text-[13px] text-cyan-200 leading-snug text-center font-bold">
                     SCHMACHT BESIEGT!
                 </span>
-                <span id="btn-resist-sub" class="font-pixel text-[5px] text-emerald-300 mt-0.5">ANGRIFF • +15 XP • +10 KP</span>
+                <span id="btn-resist-sub" class="font-pixel text-[11px] text-emerald-300 mt-0.5">ANGRIFF • +15 XP • +10 KP</span>
             </button>
             <button onclick="logSmoke()" class="col-span-2 gba-dialog !border-4 !border-red-600/80 p-2 !bg-[#2a0815] hover:!bg-[#3d0d20] active:scale-95 transition-all flex flex-col items-center justify-center shadow-[0_4px_12px_rgba(239,68,68,0.28)] cursor-pointer group">
                 <span class="text-xl mb-1 group-hover:scale-110 transition-transform">🚬</span>
-                <span class="font-pixel text-[6px] text-red-300 leading-[1.6] text-center font-bold">
+                <span class="font-pixel text-[12px] text-red-300 leading-snug text-center font-bold">
                     GERAUCHT<br>
-                    <span class="text-red-400 font-normal text-[5px]">(-20 KP)</span>
+                    <span class="text-red-400 font-normal text-[11px]">(-20 KP)</span>
                 </span>
             </button>
         </div>
@@ -573,17 +573,17 @@
         <!-- COMPACT FINANCES & COMBAT RECORD -->
         <div class="grid grid-cols-3 gap-2">
             <div class="gba-dialog !border-2 !border-purple-600 p-2 !bg-[#130628] flex flex-col justify-center items-center text-center">
-                <span class="font-pixel text-[5px] text-purple-300 mb-1">GESPART</span>
-                <span id="total-saved" class="font-pixel text-[9px] text-emerald-400 tracking-wider">€ 0,00</span>
+                <span class="font-pixel text-[11px] text-purple-300 mb-1">GESPART</span>
+                <span id="total-saved" class="font-pixel text-[15px] text-emerald-400 tracking-wider">€ 0,00</span>
             </div>
             <div class="gba-dialog !border-2 !border-cyan-600/80 p-2 !bg-[#130628] flex flex-col justify-center items-center text-center">
-                <span class="font-pixel text-[5px] text-cyan-300 mb-1">BESIEGT</span>
-                <span id="total-resisted" class="font-pixel text-[9px] text-cyan-300 tracking-wider">0×</span>
-                <span id="total-bosses-ko" class="font-pixel text-[4px] text-purple-300 mt-0.5">0 K.O. SIEGE</span>
+                <span class="font-pixel text-[11px] text-cyan-300 mb-1">BESIEGT</span>
+                <span id="total-resisted" class="font-pixel text-[15px] text-cyan-300 tracking-wider">0×</span>
+                <span id="total-bosses-ko" class="font-pixel text-[10px] text-purple-300 mt-0.5">0 K.O. SIEGE</span>
             </div>
             <div class="gba-dialog !border-2 !border-red-800/70 p-2 !bg-[#130628] flex flex-col justify-center items-center text-center">
-                <span class="font-pixel text-[5px] text-purple-300 mb-1">KOSTEN</span>
-                <span id="total-cost" class="font-pixel text-[9px] text-red-400 tracking-wider">€ 0,00</span>
+                <span class="font-pixel text-[11px] text-purple-300 mb-1">KOSTEN</span>
+                <span id="total-cost" class="font-pixel text-[15px] text-red-400 tracking-wider">€ 0,00</span>
             </div>
         </div>
 
@@ -592,17 +592,17 @@
             <div class="flex justify-between items-center mb-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="text-sm">🎁</span>
-                    <span class="font-pixel text-[7px] text-emerald-300 truncate">SPARZIEL: <span id="goal-title" class="text-white">NEUE SNEAKER</span></span>
+                    <span class="font-pixel text-[13px] text-emerald-300 truncate">SPARZIEL: <span id="goal-title" class="text-white">NEUE SNEAKER</span></span>
                 </div>
-                <button onclick="openGoalModal()" class="bg-[#1f0b3d] hover:bg-emerald-950 border border-emerald-400/70 text-emerald-300 font-pixel text-[5px] px-2 py-1 rounded active:scale-95 transition-all cursor-pointer flex-shrink-0">
+                <button onclick="openGoalModal()" class="bg-[#1f0b3d] hover:bg-emerald-950 border border-emerald-400/70 text-emerald-300 font-pixel text-[11px] px-2 py-1 rounded active:scale-95 transition-all cursor-pointer flex-shrink-0">
                     ✏️ ÄNDERN
                 </button>
             </div>
             <div class="w-full bg-[#0b0318] border border-emerald-700/70 h-3 rounded overflow-hidden mb-1.5 relative">
                 <div id="goal-prog-bar" class="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-cyan-300 transition-all duration-500" style="width:0%"></div>
-                <span id="goal-pct" class="absolute inset-0 flex items-center justify-center font-pixel text-[6px] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">0.0%</span>
+                <span id="goal-pct" class="absolute inset-0 flex items-center justify-center font-pixel text-[12px] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,1)]">0.0%</span>
             </div>
-            <div class="flex justify-between items-center font-pixel text-[5px]">
+            <div class="flex justify-between items-center font-pixel text-[11px]">
                 <span id="goal-money-text" class="text-emerald-300">€ 0,00 / € 120,00</span>
                 <span id="goal-eta" class="text-purple-300">Noch ca. 12 Tage</span>
             </div>
@@ -613,15 +613,15 @@
             <div class="flex justify-between items-center mb-2.5 border-b-2 border-[#4c1d95] pb-2">
                 <div class="flex items-center gap-2">
                     <span class="text-xs">🎯</span>
-                    <h2 class="font-pixel text-[8px] text-cyan-300">TAGES-MISSIONEN</h2>
+                    <h2 class="font-pixel text-[14px] text-cyan-300">TAGES-MISSIONEN</h2>
                 </div>
-                <span id="quest-summary-pill" class="font-pixel text-[6px] text-amber-300 bg-amber-950/60 border border-amber-500/60 px-2 py-0.5 rounded">0/4 FERTIG</span>
+                <span id="quest-summary-pill" class="font-pixel text-[12px] text-amber-300 bg-amber-950/60 border border-amber-500/60 px-2 py-0.5 rounded">0/4 FERTIG</span>
             </div>
             <div id="quests-container" class="space-y-2">
                 <!-- Quests JS Injected -->
             </div>
             <div id="quest-bonus-box" class="hidden-app mt-2.5 pt-2 border-t border-[#4c1d95]">
-                <button id="btn-claim-daily-bonus" onclick="claimDailyBonus()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-purple-950 font-pixel text-[7px] font-bold py-2.5 rounded border-b-4 border-amber-700 active:translate-y-0.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(250,204,21,0.45)]">
+                <button id="btn-claim-daily-bonus" onclick="claimDailyBonus()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-purple-950 font-pixel text-[13px] font-bold py-2.5 rounded border-b-4 border-amber-700 active:translate-y-0.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(250,204,21,0.45)]">
                     🏆 ALLE GESCHAFFT! +75 XP BONUS ABHOLEN
                 </button>
             </div>
@@ -651,9 +651,9 @@
              <div class="flex justify-between items-center w-full border-b border-cyan-500/40 pb-2 mb-2 relative z-10 gap-2">
                  <div class="flex items-center gap-2">
                      <span class="text-cyan-300 text-xs">💧</span>
-                     <h2 class="font-pixel text-[8px] text-cyan-300 tracking-wider">WASSER-SHURIKEN ATEMÜBUNG</h2>
+                     <h2 class="font-pixel text-[14px] text-cyan-300 tracking-wider">WASSER-SHURIKEN ATEMÜBUNG</h2>
                  </div>
-                 <span id="breathe-combo-pill" class="font-pixel text-[5px] text-cyan-200 bg-cyan-950/90 px-2 py-1 rounded border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] flex-shrink-0">1 ZYKLUS = +30 XP</span>
+                 <span id="breathe-combo-pill" class="font-pixel text-[11px] text-cyan-200 bg-cyan-950/90 px-2 py-1 rounded border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] flex-shrink-0">1 ZYKLUS = +30 XP</span>
              </div>
              
              <!-- 4-7-8 Exercise: Circle in Background + Shuriken in Foreground -->
@@ -681,28 +681,28 @@
                  </div>
                  <div class="relative z-20 text-center pointer-events-none">
                      <span id="breathe-sec" class="font-pixel text-xl text-white block drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">START</span>
-                     <span id="breathe-text" class="font-pixel text-[6px] text-cyan-200 mt-1 block tracking-widest bg-black/75 px-2 py-0.5 rounded border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.4)]">TIPPEN</span>
+                     <span id="breathe-text" class="font-pixel text-[12px] text-cyan-200 mt-1 block tracking-widest bg-black/75 px-2 py-0.5 rounded border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.4)]">TIPPEN</span>
                  </div>
              </div>
 
-             <p id="breathe-desc" class="font-pixel text-[6px] text-cyan-200 mt-2 text-center relative z-10 bg-purple-950/60 px-3 py-1 rounded border border-purple-800/40">
+             <p id="breathe-desc" class="font-pixel text-[12px] text-cyan-200 mt-2 text-center relative z-10 bg-purple-950/60 px-3 py-1 rounded border border-purple-800/40">
                  1 kompletter 4-7-8 Zyklus feuert eine Hydro-Pumpe (+30 XP)!
              </p>
 
              <!-- SHURIKEN-ABWEHR CRAVING MINIGAME LAUNCHER -->
              <div class="w-full mt-3 pt-3 border-t border-cyan-500/35 relative z-10">
                  <div class="flex justify-between items-center mb-2">
-                     <span class="font-pixel text-[6px] text-cyan-300">🎮 NOTFALL-SPIEL: SHURIKEN-ABWEHR</span>
-                     <span class="font-pixel text-[5px] text-amber-300">BEST: <span id="mg-highscore-label">0</span></span>
+                     <span class="font-pixel text-[12px] text-cyan-300">🎮 NOTFALL-SPIEL: SHURIKEN-ABWEHR</span>
+                     <span class="font-pixel text-[11px] text-amber-300">BEST: <span id="mg-highscore-label">0</span></span>
                  </div>
                  <div class="grid grid-cols-2 gap-2">
-                     <button onclick="openMinigame(60)" class="bg-[#130628]/90 hover:bg-cyan-950 border-2 border-cyan-400 text-cyan-200 font-pixel text-[6px] py-2 px-2 rounded active:scale-95 transition-all cursor-pointer flex flex-col items-center gap-0.5 shadow-[0_0_12px_rgba(6,182,212,0.25)]">
+                     <button onclick="openMinigame(60)" class="bg-[#130628]/90 hover:bg-cyan-950 border-2 border-cyan-400 text-cyan-200 font-pixel text-[12px] py-2 px-2 rounded active:scale-95 transition-all cursor-pointer flex flex-col items-center gap-0.5 shadow-[0_0_12px_rgba(6,182,212,0.25)]">
                          <span>⚡ 60 SEK BLITZ</span>
-                         <span class="text-[5px] text-emerald-300">-25% BOSS • +45 XP</span>
+                         <span class="text-[11px] text-emerald-300">-25% BOSS • +45 XP</span>
                      </button>
-                     <button onclick="openMinigame(180)" class="bg-gradient-to-r from-purple-900/90 to-cyan-900/90 hover:brightness-110 border-2 border-purple-400 text-white font-pixel text-[6px] py-2 px-2 rounded active:scale-95 transition-all cursor-pointer flex flex-col items-center gap-0.5 shadow-[0_0_12px_rgba(139,92,246,0.35)]">
+                     <button onclick="openMinigame(180)" class="bg-gradient-to-r from-purple-900/90 to-cyan-900/90 hover:brightness-110 border-2 border-purple-400 text-white font-pixel text-[12px] py-2 px-2 rounded active:scale-95 transition-all cursor-pointer flex flex-col items-center gap-0.5 shadow-[0_0_12px_rgba(139,92,246,0.35)]">
                          <span>🔥 3 MIN CRAVING-KILL</span>
-                         <span class="text-[5px] text-amber-300">-40% BOSS • +90 XP</span>
+                         <span class="text-[11px] text-amber-300">-40% BOSS • +90 XP</span>
                      </button>
                  </div>
              </div>
@@ -710,13 +710,13 @@
 
         <!-- TRAINER CARD (EARLY 24H MILESTONES + BADGES) -->
         <div class="gba-dialog !border-4 p-3 !bg-[#130628]">
-            <h2 class="font-pixel text-[8px] text-cyan-300 mb-2.5 border-b-2 border-[#4c1d95] pb-2 flex justify-between items-center">
+            <h2 class="font-pixel text-[14px] text-cyan-300 mb-2.5 border-b-2 border-[#4c1d95] pb-2 flex justify-between items-center">
                 <div class="flex items-center gap-2">
                     <span class="text-xs">🪪</span>
                     <span>TRAINER-PASS</span>
                 </div>
                 <div class="flex gap-2 items-center">
-                    <button id="btn-champ" onclick="showChampionModal()" class="hidden-app bg-cyan-500 text-purple-950 font-bold border border-cyan-300 px-1 py-0.5 rounded text-[5px] animate-pulse cursor-pointer">RUHMESHALLE</button>
+                    <button id="btn-champ" onclick="showChampionModal()" class="hidden-app bg-cyan-500 text-purple-950 font-bold border border-cyan-300 px-1 py-0.5 rounded text-[11px] animate-pulse cursor-pointer">RUHMESHALLE</button>
                     <span class="text-purple-300">ORDEN</span>
                 </div>
             </h2>
@@ -724,8 +724,8 @@
             <!-- EARLY 24H BODY RECOVERY MILESTONES -->
             <div class="mb-3">
                 <div class="flex justify-between items-center mb-1.5">
-                    <span class="font-pixel text-[5px] text-emerald-300">⚡ ERSTE 24H KÖRPER-ERHOLUNG</span>
-                    <span class="font-pixel text-[4px] text-purple-300">ANTIPPEN FÜR INFOS</span>
+                    <span class="font-pixel text-[11px] text-emerald-300">⚡ ERSTE 24H KÖRPER-ERHOLUNG</span>
+                    <span class="font-pixel text-[10px] text-purple-300">ANTIPPEN FÜR INFOS</span>
                 </div>
                 <div id="early-milestones-container" class="grid grid-cols-4 gap-1.5">
                     <!-- Early Milestones JS Injected -->
@@ -740,9 +740,9 @@
             <div class="mt-3 pt-2.5 border-t border-[#4c1d95] flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="app-version-tag" class="font-pixel text-[6px] text-purple-300">v4.0 (AKTUELL)</span>
+                    <span id="app-version-tag" class="font-pixel text-[12px] text-purple-300">v4.1 (AKTUELL)</span>
                 </div>
-                <button id="btn-check-update" onclick="checkForAppUpdates()" class="bg-[#1f0b3d] hover:bg-cyan-950 border border-cyan-400/80 text-cyan-300 active:scale-95 font-pixel text-[6px] px-2.5 py-1.5 rounded transition-all flex items-center gap-1 cursor-pointer shadow-[0_0_10px_rgba(6,182,212,0.2)]">
+                <button id="btn-check-update" onclick="checkForAppUpdates()" class="bg-[#1f0b3d] hover:bg-cyan-950 border border-cyan-400/80 text-cyan-300 active:scale-95 font-pixel text-[12px] px-2.5 py-1.5 rounded transition-all flex items-center gap-1 cursor-pointer shadow-[0_0_10px_rgba(6,182,212,0.2)]">
                     <span>🔄</span>
                     <span id="update-btn-label">APP AKTUALISIEREN</span>
                 </button>
@@ -754,31 +754,31 @@
             <div class="flex justify-between items-center mb-3 border-b-2 border-[#4c1d95] pb-2">
                 <div class="flex items-center gap-2">
                     <span class="text-yellow-400 text-xs">📊</span>
-                    <h2 class="font-pixel text-[8px] text-cyan-300">POKé-DEX ANALYTIK</h2>
+                    <h2 class="font-pixel text-[14px] text-cyan-300">POKé-DEX ANALYTIK</h2>
                 </div>
                 <div class="flex gap-1">
-                    <button onclick="setChartMode('today'); playSound('click');" id="btn-chart-today" class="font-pixel text-[6px] px-2 py-1.5 bg-[#7c3aed] text-white rounded shadow-sm transition-all hover:brightness-110">24H</button>
-                    <button onclick="setChartMode('week'); playSound('click');" id="btn-chart-week" class="font-pixel text-[6px] px-2 py-1.5 bg-[#1f0b3d] text-purple-300 rounded shadow-sm transition-all hover:brightness-110">7T</button>
-                    <button onclick="setChartMode('month'); playSound('click');" id="btn-chart-month" class="font-pixel text-[6px] px-2 py-1.5 bg-[#1f0b3d] text-purple-300 rounded shadow-sm transition-all hover:brightness-110">4W</button>
+                    <button onclick="setChartMode('today'); playSound('click');" id="btn-chart-today" class="font-pixel text-[12px] px-2 py-1.5 bg-[#7c3aed] text-white rounded shadow-sm transition-all hover:brightness-110">24H</button>
+                    <button onclick="setChartMode('week'); playSound('click');" id="btn-chart-week" class="font-pixel text-[12px] px-2 py-1.5 bg-[#1f0b3d] text-purple-300 rounded shadow-sm transition-all hover:brightness-110">7T</button>
+                    <button onclick="setChartMode('month'); playSound('click');" id="btn-chart-month" class="font-pixel text-[12px] px-2 py-1.5 bg-[#1f0b3d] text-purple-300 rounded shadow-sm transition-all hover:brightness-110">4W</button>
                 </div>
             </div>
 
             <!-- 3 Informative Quick Stats Badges -->
             <div class="grid grid-cols-3 gap-2 mb-3">
                 <div class="pokedex-stat-pill p-2 rounded flex flex-col items-center text-center">
-                    <span class="font-pixel text-[5px] text-purple-300 mb-1">HEUTE</span>
-                    <span id="stat-count-today" class="font-pixel text-[9px] text-red-300">0</span>
-                    <span class="font-pixel text-[4px] text-purple-400 mt-0.5">GERAUCHT</span>
+                    <span class="font-pixel text-[11px] text-purple-300 mb-1">HEUTE</span>
+                    <span id="stat-count-today" class="font-pixel text-[15px] text-red-300">0</span>
+                    <span class="font-pixel text-[10px] text-purple-400 mt-0.5">GERAUCHT</span>
                 </div>
                 <div class="pokedex-stat-pill p-2 rounded flex flex-col items-center text-center">
-                    <span class="font-pixel text-[5px] text-cyan-300 mb-1">ABGEWEHRT</span>
-                    <span id="stat-resisted-total" class="font-pixel text-[9px] text-cyan-300">0</span>
-                    <span class="font-pixel text-[4px] text-purple-400 mt-0.5">SCHMACHT</span>
+                    <span class="font-pixel text-[11px] text-cyan-300 mb-1">ABGEWEHRT</span>
+                    <span id="stat-resisted-total" class="font-pixel text-[15px] text-cyan-300">0</span>
+                    <span class="font-pixel text-[10px] text-purple-400 mt-0.5">SCHMACHT</span>
                 </div>
                 <div class="pokedex-stat-pill p-2 rounded flex flex-col items-center text-center">
-                    <span class="font-pixel text-[5px] text-purple-300 mb-1">GESPART</span>
-                    <span id="stat-money-saved" class="font-pixel text-[9px] text-emerald-400">0,00€</span>
-                    <span class="font-pixel text-[4px] text-purple-400 mt-0.5">ERSPARNIS</span>
+                    <span class="font-pixel text-[11px] text-purple-300 mb-1">GESPART</span>
+                    <span id="stat-money-saved" class="font-pixel text-[15px] text-emerald-400">0,00€</span>
+                    <span class="font-pixel text-[10px] text-purple-400 mt-0.5">ERSPARNIS</span>
                 </div>
             </div>
 
@@ -790,15 +790,15 @@
             <!-- TRIGGER ANALYSIS (OFFLINE PATTERN DETECTION) -->
             <div class="mt-3 pt-3 border-t border-[#4c1d95]">
                 <div class="flex justify-between items-center mb-2">
-                    <span class="font-pixel text-[6px] text-cyan-300">🔍 DEINE TRIGGER-ANALYSE</span>
-                    <span id="trigger-total-label" class="font-pixel text-[5px] text-purple-300">0 TAGS</span>
+                    <span class="font-pixel text-[12px] text-cyan-300">🔍 DEINE TRIGGER-ANALYSE</span>
+                    <span id="trigger-total-label" class="font-pixel text-[11px] text-purple-300">0 TAGS</span>
                 </div>
                 <div id="trigger-bars-container" class="space-y-1.5">
                     <!-- JS Injected -->
                 </div>
                 <div id="trigger-tip-box" class="hidden-app mt-2.5 bg-[#0b0318] border border-cyan-500/60 p-2.5 rounded">
-                    <span class="font-pixel text-[5px] text-cyan-400 block mb-1">💡 KONTER-STRATEGIE:</span>
-                    <p id="trigger-tip-text" class="font-pixel text-[6px] text-purple-100 leading-[1.8]"></p>
+                    <span class="font-pixel text-[11px] text-cyan-400 block mb-1">💡 KONTER-STRATEGIE:</span>
+                    <p id="trigger-tip-text" class="font-pixel text-[12px] text-purple-100 leading-relaxed"></p>
                 </div>
             </div>
         </div>
@@ -806,25 +806,25 @@
 
     <!-- UPDATE TOAST -->
     <div id="update-toast" class="fixed top-safe left-4 right-4 z-[50] gba-dark-box !border-4 !border-cyan-400 p-3 transform -translate-y-40 opacity-0 pointer-events-none transition-all duration-300 flex justify-between items-center shadow-[0_0_20px_rgba(6,182,212,0.6)]">
-        <span id="update-toast-msg" class="font-pixel text-[7px] text-cyan-200 leading-[1.5]">APP WIRD AKTUALISIERT...</span>
-        <button onclick="window.location.reload()" class="bg-cyan-600 border-2 border-cyan-400 text-white font-pixel text-[6px] px-2 py-2 active:scale-95 shadow-md">NEU LADEN</button>
+        <span id="update-toast-msg" class="font-pixel text-[13px] text-cyan-200 leading-snug">APP WIRD AKTUALISIERT...</span>
+        <button onclick="window.location.reload()" class="bg-cyan-600 border-2 border-cyan-400 text-white font-pixel text-[12px] px-2 py-2 active:scale-95 shadow-md">NEU LADEN</button>
     </div>
 
     <!-- UNDO & 1-TAP TRIGGER TOAST -->
     <div id="undo-toast" class="fixed top-safe left-3 right-3 max-w-[576px] mx-auto z-[55] gba-dark-box !border-4 !border-red-500 p-3 transform -translate-y-[140%] opacity-0 pointer-events-none transition-all duration-300 shadow-[0_0_25px_rgba(239,68,68,0.55)]">
         <div class="flex justify-between items-center gap-2 mb-2">
-            <span class="font-pixel text-[6px] text-white leading-[1.6]">TREFFER KASSIERT! <span class="text-red-400">Kein Problem – weiter geht's.</span></span>
-            <button onclick="undoSmoke()" class="bg-red-600 hover:bg-red-500 border-2 border-red-900 text-white font-pixel text-[6px] px-2 py-1.5 rounded active:scale-95 shadow-md flex-shrink-0 cursor-pointer">RÜCKGÄNGIG</button>
+            <span class="font-pixel text-[12px] text-white leading-snug">TREFFER KASSIERT! <span class="text-red-400">Kein Problem – weiter geht's.</span></span>
+            <button onclick="undoSmoke()" class="bg-red-600 hover:bg-red-500 border-2 border-red-900 text-white font-pixel text-[12px] px-2 py-1.5 rounded active:scale-95 shadow-md flex-shrink-0 cursor-pointer">RÜCKGÄNGIG</button>
         </div>
         <div class="border-t border-red-900/60 pt-2">
-            <span id="trigger-toast-label" class="font-pixel text-[5px] text-purple-300 block mb-1.5">WAS WAR DER AUSLÖSER? (1-TAP OPTIONAL)</span>
+            <span id="trigger-toast-label" class="font-pixel text-[11px] text-purple-300 block mb-1.5">WAS WAR DER AUSLÖSER? (1-TAP OPTIONAL)</span>
             <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="tagLastSmoke('stress')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">⚡ Stress</button>
-                <button onclick="tagLastSmoke('kaffee')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">☕ Kaffee</button>
-                <button onclick="tagLastSmoke('langeweile')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">😐 Langeweile</button>
-                <button onclick="tagLastSmoke('alkohol')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">🍺 Alkohol</button>
-                <button onclick="tagLastSmoke('routine')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">🔄 Routine</button>
-                <button onclick="tagLastSmoke('sozial')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[5px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">👥 Leute</button>
+                <button onclick="tagLastSmoke('stress')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[11px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">⚡ Stress</button>
+                <button onclick="tagLastSmoke('kaffee')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[11px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">☕ Kaffee</button>
+                <button onclick="tagLastSmoke('langeweile')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[11px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">😐 Langeweile</button>
+                <button onclick="tagLastSmoke('alkohol')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[11px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">🍺 Alkohol</button>
+                <button onclick="tagLastSmoke('routine')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[11px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">🔄 Routine</button>
+                <button onclick="tagLastSmoke('sozial')" class="bg-[#1f0b3d] hover:bg-purple-800 border border-purple-500 text-white font-pixel text-[11px] py-1.5 px-1 rounded active:scale-95 cursor-pointer">👥 Leute</button>
             </div>
         </div>
     </div>
@@ -833,15 +833,15 @@
     <div id="goal-modal" onclick="if(event.target === this) closeGoalModal()" class="hidden-app fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4">
         <div class="gba-dialog !border-4 !border-emerald-400 w-full max-w-sm p-5 relative shadow-2xl">
             <button onclick="closeGoalModal()" class="absolute top-2.5 right-3 font-pixel text-red-400 text-sm hover:scale-110 cursor-pointer">X</button>
-            <h2 class="font-pixel text-[10px] text-emerald-300 mb-3 border-b-2 border-[#4c1d95] pb-2">🎁 DEIN SPARZIEL</h2>
-            <p class="font-pixel text-[5px] text-purple-200 mb-3 leading-[1.8]">Wofür gönnst du dir das gesparte Rauch-Geld?</p>
+            <h2 class="font-pixel text-[16px] text-emerald-300 mb-3 border-b-2 border-[#4c1d95] pb-2">🎁 DEIN SPARZIEL</h2>
+            <p class="font-pixel text-[11px] text-purple-200 mb-3 leading-relaxed">Wofür gönnst du dir das gesparte Rauch-Geld?</p>
             <div class="grid grid-cols-2 gap-1.5 mb-3">
-                <button type="button" onclick="applyGoalPreset('Neues Game', 70)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">🎮 Game (70€)</button>
-                <button type="button" onclick="applyGoalPreset('Neue Sneaker', 120)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">👟 Sneaker (120€)</button>
-                <button type="button" onclick="applyGoalPreset('Kopfhörer', 200)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">🎧 Audio (200€)</button>
-                <button type="button" onclick="applyGoalPreset('Kurztrip', 400)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[5px] p-2 rounded cursor-pointer">✈️ Urlaub (400€)</button>
+                <button type="button" onclick="applyGoalPreset('Neues Game', 70)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[11px] p-2 rounded cursor-pointer">🎮 Game (70€)</button>
+                <button type="button" onclick="applyGoalPreset('Neue Sneaker', 120)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[11px] p-2 rounded cursor-pointer">👟 Sneaker (120€)</button>
+                <button type="button" onclick="applyGoalPreset('Kopfhörer', 200)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[11px] p-2 rounded cursor-pointer">🎧 Audio (200€)</button>
+                <button type="button" onclick="applyGoalPreset('Kurztrip', 400)" class="bg-[#130628] hover:bg-emerald-950 border border-purple-600 text-white font-pixel text-[11px] p-2 rounded cursor-pointer">✈️ Urlaub (400€)</button>
             </div>
-            <div class="space-y-2.5 font-pixel text-[6px]">
+            <div class="space-y-2.5 font-pixel text-[12px]">
                 <div>
                     <label class="text-purple-300 block mb-1">BELOHNUNG / NAME</label>
                     <input type="text" id="goal-input-name" maxlength="24" placeholder="z.B. Neue Sneaker" class="w-full bg-[#130628] text-white border-2 border-[#7c3aed] p-2 outline-none font-sans text-sm font-bold rounded">
@@ -850,7 +850,7 @@
                     <label class="text-purple-300 block mb-1">ZIEL-BETRAG (€)</label>
                     <input type="number" step="5" min="5" max="100000" id="goal-input-target" class="w-full bg-[#130628] text-white border-2 border-[#7c3aed] p-2 outline-none font-sans text-sm font-bold rounded">
                 </div>
-                <button onclick="saveGoal()" class="w-full bg-emerald-600 hover:bg-emerald-500 border-b-4 border-emerald-900 rounded text-white py-2.5 text-[7px] active:translate-y-0.5 transition-all cursor-pointer mt-1">
+                <button onclick="saveGoal()" class="w-full bg-emerald-600 hover:bg-emerald-500 border-b-4 border-emerald-900 rounded text-white py-2.5 text-[13px] active:translate-y-0.5 transition-all cursor-pointer mt-1">
                     ZIEL SPEICHERN
                 </button>
             </div>
@@ -863,16 +863,16 @@
             <!-- Top Arcade HUD -->
             <div class="gba-dialog !border-2 !border-cyan-400 !bg-[#130628] p-2.5 mb-2 flex items-center justify-between gap-2">
                 <div class="flex flex-col">
-                    <span class="font-pixel text-[5px] text-cyan-400">ZEIT</span>
-                    <span id="mg-timer" class="font-pixel text-[11px] text-white">01:00</span>
+                    <span class="font-pixel text-[11px] text-cyan-400">ZEIT</span>
+                    <span id="mg-timer" class="font-pixel tabular-nums text-[18px] text-white">01:00</span>
                 </div>
                 <div class="flex flex-col items-center">
-                    <span id="mg-combo" class="font-pixel text-[6px] text-amber-300">COMBO x1</span>
-                    <span id="mg-score" class="font-pixel text-[11px] text-cyan-300">0</span>
+                    <span id="mg-combo" class="font-pixel text-[12px] text-amber-300">COMBO x1</span>
+                    <span id="mg-score" class="font-pixel text-[18px] text-cyan-300">0</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span id="mg-shields" class="text-sm tracking-tighter">🛡️🛡️🛡️</span>
-                    <button onclick="closeMinigame(true)" class="bg-red-900/80 hover:bg-red-700 border border-red-400 text-white font-pixel text-[7px] px-2 py-1.5 rounded cursor-pointer">✕</button>
+                    <button onclick="closeMinigame(true)" class="bg-red-900/80 hover:bg-red-700 border border-red-400 text-white font-pixel text-[13px] px-2 py-1.5 rounded cursor-pointer">✕</button>
                 </div>
             </div>
 
@@ -882,7 +882,7 @@
 
                 <!-- Hint Banner at Start -->
                 <div id="mg-hint" class="absolute top-3 left-3 right-3 text-center pointer-events-none transition-opacity duration-500">
-                    <span class="font-pixel text-[6px] text-cyan-200 bg-black/75 border border-cyan-500/60 px-2.5 py-1 rounded inline-block">
+                    <span class="font-pixel text-[12px] text-cyan-200 bg-black/75 border border-cyan-500/60 px-2.5 py-1 rounded inline-block">
                         TIPPE AUF SMOG-WOLKEN, UM SHURIKEN ZU WERFEN!
                     </span>
                 </div>
@@ -890,24 +890,24 @@
                 <!-- End Screen Overlay -->
                 <div id="mg-result-overlay" class="hidden-app absolute inset-0 bg-[#070214]/92 flex flex-col items-center justify-center p-5 text-center z-20">
                     <div class="text-4xl mb-2" id="mg-result-icon">🏆</div>
-                    <h2 id="mg-result-title" class="font-pixel text-[12px] text-cyan-300 mb-2">SCHMACHT ABGEWEHRT!</h2>
-                    <p id="mg-result-sub" class="font-pixel text-[6px] text-purple-200 leading-[1.8] mb-4 max-w-xs">
+                    <h2 id="mg-result-title" class="font-pixel text-[19px] text-cyan-300 mb-2">SCHMACHT ABGEWEHRT!</h2>
+                    <p id="mg-result-sub" class="font-pixel text-[12px] text-purple-200 leading-relaxed mb-4 max-w-xs">
                         Stark durchgehalten! Der akute Drang flacht jetzt ab – du hast die Kontrolle behalten.
                     </p>
                     <div class="grid grid-cols-2 gap-2 w-full max-w-xs mb-4">
                         <div class="bg-[#130628] border border-cyan-500/60 p-2.5 rounded">
-                            <span class="font-pixel text-[5px] text-purple-300 block mb-1">PUNKTE</span>
-                            <span id="mg-res-score" class="font-pixel text-[11px] text-cyan-300">0</span>
+                            <span class="font-pixel text-[11px] text-purple-300 block mb-1">PUNKTE</span>
+                            <span id="mg-res-score" class="font-pixel text-[18px] text-cyan-300">0</span>
                         </div>
                         <div class="bg-[#130628] border border-emerald-500/60 p-2.5 rounded">
-                            <span class="font-pixel text-[5px] text-purple-300 block mb-1">BELOHNUNG</span>
-                            <span id="mg-res-reward" class="font-pixel text-[9px] text-emerald-400">+45 XP</span>
+                            <span class="font-pixel text-[11px] text-purple-300 block mb-1">BELOHNUNG</span>
+                            <span id="mg-res-reward" class="font-pixel text-[15px] text-emerald-400">+45 XP</span>
                         </div>
                     </div>
-                    <div id="mg-new-record" class="hidden-app font-pixel text-[6px] text-amber-300 bg-amber-950/70 border border-amber-400 px-3 py-1 rounded mb-4 animate-pulse">
+                    <div id="mg-new-record" class="hidden-app font-pixel text-[12px] text-amber-300 bg-amber-950/70 border border-amber-400 px-3 py-1 rounded mb-4 animate-pulse">
                         ⭐ NEUER HIGHSCORE!
                     </div>
-                    <button onclick="finishMinigameAndAttack()" class="w-full max-w-xs bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[8px] font-bold py-3 px-4 rounded border-b-4 border-cyan-700 active:translate-y-0.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.5)]">
+                    <button onclick="finishMinigameAndAttack()" class="w-full max-w-xs bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[14px] font-bold py-3 px-4 rounded border-b-4 border-cyan-700 active:translate-y-0.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.5)]">
                         ⚔️ SUPER-ANGRIFF & ZURÜCK
                     </button>
                 </div>
@@ -920,11 +920,11 @@
         <div class="gba-dialog !border-4 w-full max-w-sm p-5 text-center relative shadow-2xl">
             <button onclick="closeBadgeInfo()" class="absolute top-2 right-3 font-pixel text-red-500 text-lg hover:scale-110">X</button>
             <div class="text-5xl mb-3 mt-2 filter drop-shadow-[0_0_10px_cyan]" id="badge-modal-icon">🪨</div>
-            <h2 class="font-pixel text-[12px] text-cyan-300 mb-1 border-b-2 border-[#4c1d95] pb-2" id="badge-modal-title">Steinorden</h2>
-            <div id="badge-modal-status-tag" class="font-pixel text-[6px] mb-2"></div>
-            <p class="font-pixel text-[8px] text-purple-300 mb-3" id="badge-modal-time">Ziel: 24 Stunden</p>
+            <h2 class="font-pixel text-[19px] text-cyan-300 mb-1 border-b-2 border-[#4c1d95] pb-2" id="badge-modal-title">Steinorden</h2>
+            <div id="badge-modal-status-tag" class="font-pixel text-[12px] mb-2"></div>
+            <p class="font-pixel text-[14px] text-purple-300 mb-3" id="badge-modal-time">Ziel: 24 Stunden</p>
             <div class="bg-[#130628] border-2 border-[#7c3aed] p-3 rounded">
-                <p class="font-pixel text-[7px] text-white leading-loose" id="badge-modal-desc">
+                <p class="font-pixel text-[13px] text-white leading-relaxed" id="badge-modal-desc">
                     WHO Effekt: Kohlenmonoxid sinkt auf Normalniveau.
                 </p>
             </div>
@@ -936,20 +936,20 @@
         <div class="gba-dialog !bg-[#1f0b3d] !border-4 !border-cyan-400 w-full max-w-md p-6 text-center relative shadow-[0_0_50px_rgba(6,182,212,0.6)] overflow-hidden">
             <div class="relative z-10">
                 <h1 class="font-pixel text-cyan-300 text-xl mb-2 drop-shadow-[0_0_10px_cyan]">RUHMESHALLE</h1>
-                <h2 class="font-pixel text-purple-200 text-[10px] mb-6 border-b border-cyan-700 pb-3">CHAMPION</h2>
+                <h2 class="font-pixel text-purple-200 text-[16px] mb-6 border-b border-cyan-700 pb-3">CHAMPION</h2>
                 
                 <div class="bg-[#130628] border-2 border-cyan-500 p-4 rounded mb-5">
-                    <p class="font-pixel text-white text-[8px] mb-4 leading-[1.8]">
+                    <p class="font-pixel text-white text-[14px] mb-4 leading-relaxed">
                         Unglaubliche Legende!<br>Du bist ein volles Jahr (365 Tage) rauchfrei! Smog-Mon ist besiegt.
                     </p>
-                    <div class="grid grid-cols-2 gap-4 text-[7px] text-white">
+                    <div class="grid grid-cols-2 gap-4 text-[13px] text-white">
                         <div class="flex flex-col">
                             <span class="text-purple-300">ERSPARNIS</span>
-                            <span id="champ-saved" class="text-emerald-400 font-bold mt-1 text-[10px]">€ 0</span>
+                            <span id="champ-saved" class="text-emerald-400 font-bold mt-1 text-[16px]">€ 0</span>
                         </div>
                         <div class="flex flex-col">
                             <span class="text-purple-300">NICHT GERAUCHT</span>
-                            <span id="champ-unsmoked" class="text-cyan-400 font-bold mt-1 text-[10px]">0</span>
+                            <span id="champ-unsmoked" class="text-cyan-400 font-bold mt-1 text-[16px]">0</span>
                         </div>
                     </div>
                 </div>
@@ -958,7 +958,7 @@
                     <!-- Badges injected via JS -->
                 </div>
                 
-                <button onclick="closeChampionModal()" class="bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[8px] px-6 py-3 border-b-4 border-cyan-700 active:translate-y-1 active:border-b-0 transition-all rounded font-bold">
+                <button onclick="closeChampionModal()" class="bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[14px] px-6 py-3 border-b-4 border-cyan-700 active:translate-y-1 active:border-b-0 transition-all rounded font-bold">
                     URKUNDE SCHLIESSEN
                 </button>
             </div>
@@ -968,8 +968,8 @@
     <!-- SETTINGS MODAL -->
     <div id="view-settings" onclick="if(event.target === this) { toggleSettings(); playSound('click'); }" class="hidden-app fixed inset-0 z-[60] bg-black/90 p-4 pt-safe pb-safe flex flex-col justify-center overflow-y-auto">
         <div class="gba-dialog !border-4 p-5 max-h-[90vh] overflow-y-auto">
-            <h1 class="font-pixel text-[11px] text-cyan-300 mb-4 border-b-2 border-[#4c1d95] pb-2">OPTIONEN</h1>
-            <div class="space-y-3 font-pixel text-[7px] text-white leading-[1.8]">
+            <h1 class="font-pixel text-[18px] text-cyan-300 mb-4 border-b-2 border-[#4c1d95] pb-2">OPTIONEN</h1>
+            <div class="space-y-3 font-pixel text-[13px] text-white leading-relaxed">
                 <div>
                     <label class="text-purple-300">PREIS PRO SCHACHTEL (€)</label>
                     <input type="number" step="0.10" min="0.10" id="set-price" class="w-full bg-[#130628] text-white border-2 border-[#7c3aed] p-2 outline-none mt-1 font-sans text-sm font-bold">
@@ -984,22 +984,22 @@
                 </div>
                 <!-- APP UPDATE OPTION -->
                 <div class="border-t border-[#4c1d95] pt-3">
-                    <label class="text-cyan-300 block mb-1 text-[6px]">APP-VERSION & AKTUALISIERUNG</label>
-                    <button type="button" onclick="checkForAppUpdates()" class="w-full bg-cyan-700 hover:bg-cyan-600 border border-cyan-400/80 rounded text-white py-2.5 active:scale-95 transition-all text-[7px] flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_10px_rgba(6,182,212,0.3)]">
+                    <label class="text-cyan-300 block mb-1 text-[12px]">APP-VERSION & AKTUALISIERUNG</label>
+                    <button type="button" onclick="checkForAppUpdates()" class="w-full bg-cyan-700 hover:bg-cyan-600 border border-cyan-400/80 rounded text-white py-2.5 active:scale-95 transition-all text-[13px] flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_10px_rgba(6,182,212,0.3)]">
                         <span>🔄</span>
                         <span>APP JETZT AKTUALISIEREN</span>
                     </button>
-                    <span class="text-[5px] text-purple-300 block mt-1 text-center">Version 4.0 • Lädt neueste Version vom Server</span>
+                    <span class="text-[11px] text-purple-300 block mt-1 text-center">Version 4.1 • Lädt neueste Version vom Server</span>
                 </div>
                 
                 <div class="pt-2 flex flex-col gap-2">
-                    <button onclick="saveSettings(); playSound('click');" class="w-full bg-[#7c3aed] border-b-4 border-[#4c1d95] rounded text-white py-3 active:translate-y-1 active:border-b-0 transition-all text-[8px]">
+                    <button onclick="saveSettings(); playSound('click');" class="w-full bg-[#7c3aed] border-b-4 border-[#4c1d95] rounded text-white py-3 active:translate-y-1 active:border-b-0 transition-all text-[14px]">
                         SPEICHERN & ZURÜCK
                     </button>
-                    <button onclick="hardReset()" class="w-full bg-red-600 border-b-4 border-red-900 rounded text-white py-3 active:translate-y-1 active:border-b-0 transition-all text-[8px]">
+                    <button onclick="hardReset()" class="w-full bg-red-600 border-b-4 border-red-900 rounded text-white py-3 active:translate-y-1 active:border-b-0 transition-all text-[14px]">
                         SPIELSTAND LÖSCHEN
                     </button>
-                    <button onclick="toggleSettings(); playSound('click');" class="w-full bg-gray-700 border-b-4 border-gray-900 rounded text-white py-3 active:translate-y-1 active:border-b-0 transition-all text-[8px]">
+                    <button onclick="toggleSettings(); playSound('click');" class="w-full bg-gray-700 border-b-4 border-gray-900 rounded text-white py-3 active:translate-y-1 active:border-b-0 transition-all text-[14px]">
                         ABBRECHEN
                     </button>
                 </div>
@@ -1381,7 +1381,7 @@
             if(!fxLayer) return;
             const el = document.createElement('div');
             el.innerText = text;
-            el.className = `absolute font-pixel text-[13px] z-50 pointer-events-none drop-shadow-[0_0_10px_rgba(0,0,0,1)] whitespace-nowrap text-center w-full left-0`;
+            el.className = `absolute font-pixel text-[20px] z-50 pointer-events-none drop-shadow-[0_0_10px_rgba(0,0,0,1)] whitespace-nowrap text-center w-full left-0`;
             el.style.color = color;
             el.style.top = '40%';
             
@@ -1724,11 +1724,11 @@
                 container.innerHTML += `
                     <div id="early-chip-${i}" onclick="showEarlyMilestoneInfo(${i})" class="early-chip rounded p-1.5 flex flex-col items-center text-center cursor-pointer hover:brightness-125">
                         <span class="text-sm mb-0.5">${m.icon}</span>
-                        <span class="font-pixel text-[4.5px] text-white leading-tight truncate w-full">${m.name}</span>
+                        <span class="font-pixel text-[10px] text-white leading-tight truncate w-full">${m.name}</span>
                         <div class="w-full bg-[#070212] h-1 rounded-sm overflow-hidden my-1">
                             <div id="early-prog-${i}" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
                         </div>
-                        <span id="early-time-${i}" class="font-pixel text-[4px] text-purple-300">${m.reqStr}</span>
+                        <span id="early-time-${i}" class="font-pixel text-[10px] text-purple-300">${m.reqStr}</span>
                     </div>
                 `;
             });
@@ -1776,13 +1776,13 @@
                 container.innerHTML += `
                     <div id="badge-box-${i}" class="${badgeClasses}" onclick="showBadgeInfo(${i})">
                         <div class="flex items-center justify-between w-full">
-                            <span id="badge-star-${i}" class="font-pixel text-[6px] text-cyan-400 invisible" title="Bereits zuvor schon freigeschaltet!">⭐</span>
+                            <span id="badge-star-${i}" class="font-pixel text-[12px] text-cyan-400 invisible" title="Bereits zuvor schon freigeschaltet!">⭐</span>
                             <span class="badge-icon text-xl mb-1">${b.icon}</span>
                             <span class="w-[6px]"></span>
                         </div>
-                        <span class="font-pixel text-[5px] text-white mb-1 leading-tight w-full truncate text-center">${b.name}</span>
+                        <span class="font-pixel text-[11px] text-white mb-1 leading-tight w-full truncate text-center">${b.name}</span>
                         <div class="w-full bg-[#0b0318] h-1 rounded-sm overflow-hidden mb-1"><div id="badge-prog-${i}" class="h-full bg-cyan-400" style="width:0%"></div></div>
-                        <span id="badge-time-${i}" class="font-pixel text-[4px] text-purple-300">${b.reqStr}</span>
+                        <span id="badge-time-${i}" class="font-pixel text-[10px] text-purple-300">${b.reqStr}</span>
                     </div>
                 `;
             });
@@ -2260,13 +2260,13 @@
                     }
                     if (timeLbl) {
                         timeLbl.innerText = '✓ OK';
-                        timeLbl.className = 'font-pixel text-[4px] text-emerald-300';
+                        timeLbl.className = 'font-pixel text-[10px] text-emerald-300';
                     }
                 } else {
                     chip.classList.remove('unlocked');
                     if (timeLbl) {
                         timeLbl.innerText = formatTimeLeft(em.reqSecs - smokeFreeSecs);
-                        timeLbl.className = 'font-pixel text-[4px] text-purple-300';
+                        timeLbl.className = 'font-pixel text-[10px] text-purple-300';
                     }
                 }
             });
@@ -2450,10 +2450,10 @@
 
                 const cardClass = isClaimed ? 'quest-card claimed' : (isReady ? 'quest-card ready' : 'quest-card');
                 const actionHtml = isClaimed
-                    ? `<span class="font-pixel text-[5px] text-emerald-400 px-2 py-1">✓ ERLEDIGT</span>`
+                    ? `<span class="font-pixel text-[11px] text-emerald-400 px-2 py-1">✓ ERLEDIGT</span>`
                     : (isReady
-                        ? `<button onclick="claimDailyQuest('${q.id}', ${q.xp})" class="bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[5px] font-bold px-2.5 py-1.5 rounded border-b-2 border-cyan-700 active:scale-95 cursor-pointer animate-pulse">${q.btnLabel} +${q.xp}</button>`
-                        : `<span class="font-pixel text-[5px] text-purple-300 bg-[#1f0b3d] border border-purple-700 px-2 py-1 rounded">${q.cur}/${q.req} • +${q.xp}XP</span>`
+                        ? `<button onclick="claimDailyQuest('${q.id}', ${q.xp})" class="bg-cyan-500 hover:bg-cyan-400 text-purple-950 font-pixel text-[11px] font-bold px-2.5 py-1.5 rounded border-b-2 border-cyan-700 active:scale-95 cursor-pointer animate-pulse">${q.btnLabel} +${q.xp}</button>`
+                        : `<span class="font-pixel text-[11px] text-purple-300 bg-[#1f0b3d] border border-purple-700 px-2 py-1 rounded">${q.cur}/${q.req} • +${q.xp}XP</span>`
                     );
 
                 container.innerHTML += `
@@ -2461,8 +2461,8 @@
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="text-base flex-shrink-0">${q.icon}</span>
                             <div class="min-w-0">
-                                <div class="font-pixel text-[6px] text-white truncate">${q.title}</div>
-                                <div class="font-pixel text-[4.5px] text-purple-300 mt-0.5 leading-snug">${q.desc}</div>
+                                <div class="font-pixel text-[12px] text-white truncate">${q.title}</div>
+                                <div class="font-pixel text-[11px] text-purple-300 mt-0.5 leading-snug">${q.desc}</div>
                             </div>
                         </div>
                         <div class="flex-shrink-0">${actionHtml}</div>
@@ -2601,7 +2601,7 @@
             if (totalLbl) totalLbl.innerText = `${logs.length} TAGS`;
 
             if (logs.length === 0) {
-                container.innerHTML = `<p class="font-pixel text-[5px] text-purple-300/80 leading-[1.8] bg-[#0b0318] p-2 rounded border border-purple-900/50">Noch keine Auslöser getaggt. Wenn du mal eine Zigarette loggst, tippe einfach 1× den Grund an – hier erkennst du dann sofort deine Fallen.</p>`;
+                container.innerHTML = `<p class="font-pixel text-[11px] text-purple-300/80 leading-relaxed bg-[#0b0318] p-2 rounded border border-purple-900/50">Noch keine Auslöser getaggt. Wenn du mal eine Zigarette loggst, tippe einfach 1× den Grund an – hier erkennst du dann sofort deine Fallen.</p>`;
                 if (tipBox) tipBox.classList.add('hidden-app');
                 return;
             }
@@ -2621,7 +2621,7 @@
                 const barColor = idx === 0 ? 'bg-red-400' : 'bg-purple-400';
                 container.innerHTML += `
                     <div class="bg-[#0b0318] border border-purple-900/60 p-1.5 rounded">
-                        <div class="flex justify-between font-pixel text-[5px] mb-1">
+                        <div class="flex justify-between font-pixel text-[11px] mb-1">
                             <span class="text-white">${item.icon} ${item.label.toUpperCase()}</span>
                             <span class="text-cyan-300">${pct}% (${item.count}×)</span>
                         </div>
@@ -2871,7 +2871,7 @@
                             ticks: { 
                                 stepSize: 1, 
                                 color: '#93c5fd', 
-                                font: { family: "'Press Start 2P'", size: 6 } 
+                                font: { family: "'Inter', sans-serif", size: 11, weight: '600' } 
                             }, 
                             grid: { color: 'rgba(56, 189, 248, 0.12)' }, 
                             border: {display: false} 
@@ -2879,7 +2879,7 @@
                         x: { 
                             ticks: { 
                                 color: '#c4b5fd', 
-                                font: { family: "'Press Start 2P'", size: 6 } 
+                                font: { family: "'Inter', sans-serif", size: 11, weight: '600' } 
                             }, 
                             grid: { display: false }, 
                             border: {display: false} 
@@ -2895,8 +2895,8 @@
                             borderWidth: 1,
                             padding: 6,
                             displayColors: false,
-                            bodyFont: {family: "'Press Start 2P'", size:7}, 
-                            titleFont: {family: "'Press Start 2P'", size:7} 
+                            bodyFont: { family: "'Inter', sans-serif", size: 12, weight: '600' }, 
+                            titleFont: { family: "'Inter', sans-serif", size: 12, weight: '700' } 
                         } 
                     },
                     animation: { duration: 250 } 
@@ -3499,7 +3499,7 @@
             ctx.globalAlpha = 1;
 
             // Draw Floating Scores
-            ctx.font = 'bold 10px "Press Start 2P", monospace';
+            ctx.font = '800 14px "Inter", -apple-system, sans-serif';
             ctx.textAlign = 'center';
             MG.floaters.forEach(f => {
                 ctx.globalAlpha = Math.max(0, f.life);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smoke-beater-v4.0';
+const CACHE_NAME = 'smoke-beater-v4.1';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -7,7 +7,7 @@ const ASSETS_TO_CACHE = [
     './Pokeball.png',
     'https://cdn.tailwindcss.com',
     'https://cdn.jsdelivr.net/npm/chart.js',
-    'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
 ];
 
 self.addEventListener('install', event => {
